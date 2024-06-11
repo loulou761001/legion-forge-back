@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -25,17 +26,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
+  #[Groups(['user_admin'])]
   private ?int $id = null;
 
   #[ORM\Column(length: 180, unique: true)]
   #[Assert\NotBlank]
   #[Assert\Length(min: 6, max: 36)]
+  #[Groups(['user_no_pass', 'user_admin'])]
   private ?string $username = null;
 
   /**
    * @var list<string> The user roles
    */
   #[ORM\Column]
+  #[Groups(['user_no_pass', 'user_admin'])]
   private array $roles = ['ROLE_USER'];
 //  ROLE_USER, ROLE_BANNED, ROLE_ACTIVE, ROLE_ARMY_CREATOR, ROLE_GAME_CREATOR
 
@@ -46,20 +50,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   private ?string $password = null;
 
   #[ORM\Column(length: 180, unique: true, nullable: true)]
+  #[Groups(['user_no_pass', 'user_admin'])]
   private ?string $slug = null;
 
   #[ORM\Column(length: 255, nullable: true)]
+  #[Groups(['user_admin'])]
   private ?string $token = null;
 
   #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+  #[Groups(['user_admin'])]
   private ?\DateTimeInterface $tokenTime = null;
 
   #[ORM\Column(length: 255, unique: true)]
   #[Assert\NotBlank]
   #[Assert\Email]
+  #[Groups(['user_no_pass', 'user_admin'])]
   private ?string $email = null;
 
   #[ORM\Column]
+  #[Groups(['user_no_pass', 'user_admin'])]
   private ?\DateTimeImmutable $createdAt = null;
 
   public function getId(): ?int
@@ -205,7 +214,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   public function generateToken(
     string $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
     int    $length = 24,
-    bool $includeMicrotime = true
+    bool   $includeMicrotime = true
   ): void
   {
     $charactersLength = strlen($characters);
@@ -286,8 +295,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[ORM\PreUpdate]
   public function setSlugOnUpdate(PreUpdateEventArgs $args): void
   {
-    $username = $args->getNewValue("username");
-    if ($username) {
+    if ($args->hasChangedField('username')) {
+      $username = $args->getNewValue("username");
       $slugger = new AsciiSlugger();
       $slug = $slugger->slug($username);
       $this->setSlug($slug);

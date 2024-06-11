@@ -24,6 +24,19 @@ class AppController extends AbstractController
         );
     }
 
+    protected function jsonSuccess(array | int | string $data = null, string $message = null, $responseCode = Response::HTTP_OK ) : JsonResponse {
+      $response = ['status'=>'success'];
+      if ($data) {
+        $response['data']=$data;
+      }if ($message) {
+        $response['message']=$message;
+      }
+        return new JsonResponse(
+          $response,
+          $responseCode
+        );
+    }
+
 
     protected function getFormErrors(ConstraintViolationList $violations) : array
     {

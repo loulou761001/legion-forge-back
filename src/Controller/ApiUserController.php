@@ -24,7 +24,7 @@ class ApiUserController extends AppController
     $user = $this->getUser();
     if ($user) {
       $json = $this->serializer->serialize($user, 'json', ['groups' => 'user_no_pass']);
-      return new JsonResponse($json, Response::HTTP_OK, [], true);
+      return $this->jsonSuccess(['user'=>$json],);
     } else {
       return $this->jsonNotFound('User');
     }
@@ -43,7 +43,7 @@ class ApiUserController extends AppController
       $user->generateToken("0123456789",6, false);
       $this->em->persist($user);
       $this->em->flush();
-      return $this->json(['status' => 'success'], Response::HTTP_CREATED);
+      return $this->jsonSuccess(null,"User created", Response::HTTP_CREATED);
     } else {
       $errors = $this->getFormErrorsFormType($form);
       return $this->jsonBadRequest($errors);
@@ -64,7 +64,8 @@ class ApiUserController extends AppController
       return $this->jsonNotFound("User");
     }
     if ($user->checkTokenValidity()) {
-      return $this->json(['status' => 'success', 'data' => $user->getId()], Response::HTTP_OK);
+      return $this->jsonSuccess(['user'=>$user->getUsername()], "Valid token");
+//      return $this->json(['status' => 'success'], Response::HTTP_OK);
     }
     return $this->jsonBadRequest("Expired token");
   }
