@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ApiRegisterController extends AppController
 {
 
-  #[Route('/api/user/register', name: 'app_api_register', options: [
+  #[Route('/api/auth/register', name: 'app_api_register', options: [
     'security' => 'private',
   ], methods: ['POST'])]
   public function register(Request $request): JsonResponse
@@ -39,7 +39,7 @@ class ApiRegisterController extends AppController
     }
   }
 
-  #[Route('/api/user/check_token/', name: 'app_api_check_token', options: [
+  #[Route('/api/auth/check_token/', name: 'app_api_check_token', options: [
     'security' => 'private',
   ], methods: ['POST'])]
   public function checkToken(Request $request, UserRepository $userRepository): JsonResponse
@@ -58,7 +58,7 @@ class ApiRegisterController extends AppController
     return $this->jsonBadRequest("Expired token");
   }
 
-  #[Route('/api/user/set_password/', name: 'app_api_set_password', options: [
+  #[Route('/api/auth/set_password/', name: 'app_api_set_password', options: [
     'security' => 'private',
   ], methods: ['POST'])]
   public function setPassword(Request $request, UserRepository $userRepository, UserPasswordHasherInterface $hasher): JsonResponse
