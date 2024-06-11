@@ -24,7 +24,7 @@ class AppController extends AbstractController
         );
     }
 
-    protected function jsonSuccess(array | int | string $data = null, string $message = null, $responseCode = Response::HTTP_OK ) : JsonResponse {
+    protected function jsonSuccess(array | int | string $data = null, string $message = null, int $responseCode = Response::HTTP_OK ) : JsonResponse {
       $response = ['status'=>'success'];
       if ($data) {
         $response['data']=$data;
