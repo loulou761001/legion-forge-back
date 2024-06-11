@@ -1,0 +1,296 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\UserRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Event\PrePersistEventArgs;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\String\Slugger\AsciiSlugger;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Table(name: '`user`')]
+#[UniqueEntity('email')]
+#[UniqueEntity('username')]
+#[UniqueEntity('slug')]
+#[UniqueEntity('token')]
+class User implements UserInterface, PasswordAuthenticatedUserInterface
+{
+  #[ORM\Id]
+  #[ORM\GeneratedValue]
+  #[ORM\Column]
+  private ?int $id = null;
+
+  #[ORM\Column(length: 180, unique: true)]
+  #[Assert\NotBlank]
+  #[Assert\Length(min: 6, max: 36)]
+  private ?string $username = null;
+
+  /**
+   * @var list<string> The user roles
+   */
+  #[ORM\Column]
+  private array $roles = ['ROLE_USER'];
+//  ROLE_USER, ROLE_BANNED, ROLE_ACTIVE, ROLE_ARMY_CREATOR, ROLE_GAME_CREATOR
+
+  /**
+   * @var string The hashed password
+   */
+  #[ORM\Column(nullable: true)]
+  private ?string $password = null;
+
+  #[ORM\Column(length: 180, unique: true, nullable: true)]
+  private ?string $slug = null;
+
+  #[ORM\Column(length: 255, nullable: true)]
+  private ?string $token = null;
+
+  #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+  private ?\DateTimeInterface $tokenTime = null;
+
+  #[ORM\Column(length: 255, unique: true)]
+  #[Assert\NotBlank]
+  #[Assert\Email]
+  private ?string $email = null;
+
+  #[ORM\Column]
+  private ?\DateTimeImmutable $createdAt = null;
+
+  public function getId(): ?int
+  {
+    return $this->id;
+  }
+
+  public function getUsername(): ?string
+  {
+    return $this->username;
+  }
+
+  public function setUsername(string $username): static
+  {
+    $this->username = trim($username);
+
+    return $this;
+  }
+
+  /**
+   * A visual identifier that represents this user.
+   *
+   * @see UserInterface
+   */
+  public function getUserIdentifier(): string
+  {
+    return (string)$this->username;
+  }
+
+  /**
+   * @return list<string>
+   * @see UserInterface
+   *
+   */
+  public function getRoles(): array
+  {
+    $roles = $this->roles;
+    // guarantee every user at least has ROLE_USER
+    $roles[] = 'ROLE_USER';
+
+    return array_unique($roles);
+  }
+
+  /**
+   * @param list<string> $roles
+   */
+  public function setRoles(array $roles): static
+  {
+    $this->roles = $roles;
+
+    return $this;
+  }
+
+  private array $validRoles = ["ROLE_USER", "ROLE_BANNED", "ROLE_ACTIVE", "ROLE_ARMY_CREATOR", "ROLE_GAME_CREATOR", "ROLE_ADMIN"];
+
+  public function addRole(string $role): static
+  {
+    if (!in_array($role, $this->validRoles) || in_array($role, $this->getRoles())) {
+      return $this;
+    }
+    $newRoles = [...$this->roles];
+    $newRoles[] = $role;
+    $this->roles = $newRoles;
+    return $this;
+  }
+
+  public function removeRole(string $role): static
+  {
+    if (!in_array($role, $this->validRoles) || !in_array($role, $this->getRoles())) {
+      return $this;
+    }
+    $newRoles = [...$this->roles];
+    array_filter(
+      $newRoles,
+      function ($item) use ($role) {
+        return $item !== $role;
+      }
+    );
+    $this->roles = $newRoles;
+    return $this;
+  }
+
+  /**
+   * @see PasswordAuthenticatedUserInterface
+   */
+  public function getPassword(): string
+  {
+    return $this->password;
+  }
+
+  public function setPassword(string $password): static
+  {
+    $this->password = $password;
+
+    return $this;
+  }
+
+  /**
+   * @see UserInterface
+   */
+  public function eraseCredentials(): void
+  {
+    // If you store any temporary, sensitive data on the user, clear it here
+    // $this->plainPassword = null;
+  }
+
+  public function getSlug(): ?string
+  {
+    return $this->slug;
+  }
+
+  public function setSlug(?string $slug): static
+  {
+    $this->slug = $slug;
+
+    return $this;
+  }
+
+  public function getToken(): ?string
+  {
+    return $this->token;
+  }
+
+  public function setToken(?string $token): static
+  {
+    $this->token = $token;
+
+    return $this;
+  }
+
+  public function getTokenTime(): ?\DateTimeInterface
+  {
+    return $this->tokenTime;
+  }
+
+  public function setTokenTime(?\DateTimeInterface $tokenTime): static
+  {
+    $this->tokenTime = $tokenTime;
+
+    return $this;
+  }
+
+  public function generateToken(
+    string $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    int    $length = 24,
+    bool $includeMicrotime = true
+  ): void
+  {
+    $charactersLength = strlen($characters);
+    $randomString = '';
+    for ($i = 0; $i < $length; $i++) {
+      $randomString .= $characters[random_int(0, $charactersLength - 1)];
+    }
+    if ($includeMicrotime) {
+      $this->setToken($randomString . str_replace('.', '', microtime(true)));
+    } else {
+      $this->setToken($randomString);
+    }
+
+    $this->setTokenTime(new \DateTime('now'));
+  }
+
+  public function checkTokenValidity(): bool
+  {
+    if ($this->getToken() === null || $this->getTokenTime() === null) {
+      return false;
+    }
+    $currentTime = new \DateTime("now");
+
+    $laterTime = $this->getTokenTime()->modify('+15 minutes');
+    if ($laterTime > $currentTime) {
+      return true;
+    }
+    return false;
+  }
+
+  public function getEmail(): ?string
+  {
+    return $this->email;
+  }
+
+  public function setEmail(string $email): static
+  {
+    $this->email = trim($email);
+
+    return $this;
+  }
+
+  public function getCreatedAt(): ?\DateTimeImmutable
+  {
+    return $this->createdAt;
+  }
+
+  public function setCreatedAt(\DateTimeImmutable $createdAt): static
+  {
+    $this->createdAt = $createdAt;
+
+    return $this;
+  }
+
+  public function getIsValid()
+  {
+    return (isset($this->password) && in_array("ROLE_ACTIVE", $this->roles) && !in_array("ROLE_BANNED", $this->roles));
+  }
+
+//  PERSIST AND UPDATE FUNCTIONS
+
+  #[ORM\PrePersist]
+  public function setCreatedAtOnPersist(): void
+  {
+    $this->setCreatedAt(new \DateTimeImmutable('now'));
+  }
+
+  #[ORM\PrePersist]
+  public function setSlugOnPersist(PrePersistEventArgs $args): void
+  {
+    $object = $args->getObject();
+    $username = $object->getUsername();
+    $slugger = new AsciiSlugger();
+    $slug = $slugger->slug($username);
+    $this->setSlug($slug);
+  }
+
+  #[ORM\PreUpdate]
+  public function setSlugOnUpdate(PreUpdateEventArgs $args): void
+  {
+    $username = $args->getNewValue("username");
+    if ($username) {
+      $slugger = new AsciiSlugger();
+      $slug = $slugger->slug($username);
+      $this->setSlug($slug);
+    }
+  }
+}
