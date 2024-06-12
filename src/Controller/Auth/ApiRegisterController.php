@@ -3,24 +3,31 @@
 namespace App\Controller\Auth;
 
 use App\Controller\AppController;
-use App\Entity\Category;
 use App\Entity\User;
-use App\Form\ApiRegisterFormType;
-use App\Repository\CategoryRepository;
+use App\Form\Auth\ApiRegisterFormType;
+use App\Form\Auth\ApiSettingPasswordFormType;
 use App\Repository\UserRepository;
-use App\Service\Search\CategorySearch;
-use Symfony\Component\DependencyInjection\Tests\Compiler\J;
+use App\Service\Auth\PasswordSetter;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Serializer\SerializerInterface;
 
 class ApiRegisterController extends AppController
 {
+  public PasswordSetter $passwordSetter;
+
+  public function __construct(SerializerInterface $serializer, EntityManagerInterface $manager, PasswordSetter $passwordSetter)
+  {
+    parent::__construct($serializer, $manager);
+    $this->passwordSetter = $passwordSetter;
+  }
 
   #[Route('/api/auth/register', name: 'app_api_register', options: [
-    'security' => 'private',
+    'security' => "public",
   ], methods: ['POST'])]
   public function register(Request $request): JsonResponse
   {
@@ -40,7 +47,7 @@ class ApiRegisterController extends AppController
   }
 
   #[Route('/api/auth/check_token/', name: 'app_api_check_token', options: [
-    'security' => 'private',
+    'security' => 'public',
   ], methods: ['POST'])]
   public function checkToken(Request $request, UserRepository $userRepository): JsonResponse
   {
@@ -59,7 +66,7 @@ class ApiRegisterController extends AppController
   }
 
   #[Route('/api/auth/set_password/', name: 'app_api_set_password', options: [
-    'security' => 'private',
+    'security' => 'public',
   ], methods: ['POST'])]
   public function setPassword(Request $request, UserRepository $userRepository, UserPasswordHasherInterface $hasher): JsonResponse
   {
@@ -71,13 +78,14 @@ class ApiRegisterController extends AppController
     if (!$user) {
       return $this->jsonNotFound("User");
     }
-    $plainPassword = $formData['plainPassword'];
-    $hashedPassword = $hasher->hashPassword($user, $plainPassword);
-    $user->setPassword($hashedPassword);
-    $user->addRole("ROLE_ACTIVE");
-    $user->setToken(null);
-    $user->setTokenTime(null);
-    $userRepository->save($user, true);
-    return $this->jsonSuccess(null, "Password set");
+    $form = $this->createForm(ApiSettingPasswordFormType::class, $user);
+    $form->submit($formData);
+    if ($form->isSubmitted() && $form->isValid()) {
+      $this->passwordSetter->passwordSetter($formData, $user);
+      return $this->jsonSuccess(null, "Password set");
+    } else {
+      $errors = $this->getFormErrorsFormType($form);
+      return $this->jsonBadRequest($errors);
+    }
   }
 }
