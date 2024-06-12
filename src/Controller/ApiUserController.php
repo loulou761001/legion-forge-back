@@ -15,7 +15,7 @@ class ApiUserController extends AppController
     $user = $this->getUser();
     if ($user) {
       $json = $this->serializer->serialize($user, 'json', ['groups' => 'user_no_pass']);
-      return $this->jsonSuccess(['user'=>$json],);
+      return $this->jsonSuccess($json);
     } else {
       return $this->jsonNotFound('User');
     }

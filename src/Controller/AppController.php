@@ -26,18 +26,28 @@ class AppController extends AbstractController
     );
   }
 
+  public function jsonBadRequest(string|array $errors): JsonResponse
+  {
+    return new JsonResponse(['status' => 'error', 'errors' => $errors], Response::HTTP_BAD_REQUEST);
+  }
+
+  public function jsonUnauthorized(string|array $errors): JsonResponse
+  {
+    return new JsonResponse(['status' => 'error', 'errors' => $errors], Response::HTTP_UNAUTHORIZED);
+  }
+
   protected function jsonSuccess(array|int|string $data = null, string $message = null, int $responseCode = Response::HTTP_OK): JsonResponse
   {
     $response = ['status' => 'success'];
     if ($data) {
-      $response['data'] = $data;
+      $response['data'] = gettype($data) === 'string' ? json_decode($data) : $data;
     }
     if ($message) {
       $response['message'] = $message;
     }
     return new JsonResponse(
       $response,
-      $responseCode
+      $responseCode,
     );
   }
 
@@ -72,10 +82,5 @@ class AppController extends AbstractController
       }
     }
     return $errors;
-  }
-
-  public function jsonBadRequest(string|array $errors): JsonResponse
-  {
-    return new JsonResponse(['status' => 'error', 'errors' => $errors], Response::HTTP_BAD_REQUEST);
   }
 }

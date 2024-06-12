@@ -84,6 +84,7 @@ class ApiRegisterController extends AppController
     }
     $form = $this->createForm(ApiSettingPasswordFormType::class, $user);
     $form->submit($formData);
+    dump ($form);
     if ($form->isSubmitted() && $form->isValid()) {
       $this->passwordSetter->passwordSetter($formData, $user);
       return $this->jsonSuccess(null, "Password set");

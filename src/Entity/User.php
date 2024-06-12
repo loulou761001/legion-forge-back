@@ -20,7 +20,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity('email')]
 #[UniqueEntity('username')]
 #[UniqueEntity('slug')]
-#[UniqueEntity('token')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
   #[ORM\Id]
@@ -41,7 +40,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[ORM\Column]
   #[Groups(['user_no_pass', 'user_admin'])]
   private array $roles = ['ROLE_USER'];
-//  ROLE_USER, ROLE_BANNED, ROLE_ACTIVE, ROLE_ARMY_CREATOR, ROLE_GAME_CREATOR
 
   /**
    * @var string The hashed password
