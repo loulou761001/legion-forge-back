@@ -8,6 +8,7 @@ use App\Form\Auth\ApiRegisterFormType;
 use App\Form\Auth\ApiSettingPasswordFormType;
 use App\Repository\UserRepository;
 use App\Service\Auth\PasswordSetter;
+use App\Service\Mailer\SendPasswordToken\SendPasswordToken;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,11 +20,13 @@ use Symfony\Component\Serializer\SerializerInterface;
 class ApiRegisterController extends AppController
 {
   public PasswordSetter $passwordSetter;
+  public SendPasswordToken $setPasswordToken;
 
-  public function __construct(SerializerInterface $serializer, EntityManagerInterface $manager, PasswordSetter $passwordSetter)
+  public function __construct(SerializerInterface $serializer, EntityManagerInterface $manager, PasswordSetter $passwordSetter, SendPasswordToken $setPasswordToken)
   {
     parent::__construct($serializer, $manager);
     $this->passwordSetter = $passwordSetter;
+    $this->setPasswordToken = $setPasswordToken;
   }
 
   #[Route('/api/auth/register', name: 'app_api_register', options: [
@@ -39,6 +42,8 @@ class ApiRegisterController extends AppController
       $user->generateToken("0123456789", 6, false);
       $this->em->persist($user);
       $this->em->flush();
+      $this->setPasswordToken->sendEmail($user->getEmail(), $user->getUsername(), $user->getToken());
+      dump($user->getEmail(), $user->getToken());
       return $this->jsonSuccess(null, "User created", Response::HTTP_CREATED);
     } else {
       $errors = $this->getFormErrorsFormType($form);

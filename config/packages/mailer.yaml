@@ -1,0 +1,5 @@
+framework:
+    mailer:
+        headers:
+            From: 'Legion Forge <noreply@LegionForge.com>'
+        dsn: '%env(MAILER_DSN)%'
