@@ -43,7 +43,6 @@ class ApiRegisterController extends AppController
       $this->em->persist($user);
       $this->em->flush();
       $this->setPasswordToken->sendEmail($user->getEmail(), $user->getUsername(), $user->getToken());
-      dump($user->getEmail(), $user->getToken());
       return $this->jsonSuccess(null, "User created", Response::HTTP_CREATED);
     } else {
       $errors = $this->getFormErrorsFormType($form);

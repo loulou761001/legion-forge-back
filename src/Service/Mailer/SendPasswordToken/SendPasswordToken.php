@@ -13,7 +13,8 @@ class SendPasswordToken extends BaseMailer
   public function sendEmail(string $email,string $username, string $token): void
   {
     $content = '<div>
-                    <h1>Hello '.$username.', welcome to Legion Forge!</h1>
+                    <h1 class="title">Hello '.$username.', welcome to Legion Forge!</h1>
+                    <hr>
                     <p>Here is your code used to set your password :</p>
                     <h2>' . $token . '</h2>
                 </div>';

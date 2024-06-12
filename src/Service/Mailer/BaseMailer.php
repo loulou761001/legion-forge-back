@@ -2,17 +2,19 @@
 
 namespace App\Service\Mailer;
 
+use App\Constants\LogoSvg\LogosSvg;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
-
 class BaseMailer
 {
   public $mailer;
+  public $logos;
 
-  public function __construct(MailerInterface $mailer)
+  public function __construct(MailerInterface $mailer, LogosSvg $logos)
   {
     $this->mailer = $mailer;
+    $this->logos = $logos;
   }
 
   public function sendEmailBase(string $email, string $content, string $text, string $subject)
@@ -23,10 +25,17 @@ class BaseMailer
       ->text($text)
       ->html('<style>
         * {
+            text-align: center;
             color: #1A202C;
             font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol";
         }
-    </style>' . $content);
+        body {
+            padding: 1rem;
+        }
+        .title {
+            text-align: start;
+        }
+    </style>' . $content . $this->logos->logoAnvilSvg);
 
     try {
       $this->mailer->send($email);
