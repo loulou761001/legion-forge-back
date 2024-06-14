@@ -7,9 +7,11 @@ use App\Entity\User;
 use App\Form\Auth\ApiRegisterFormType;
 use App\Form\Auth\ApiSettingPasswordFormType;
 use App\Repository\UserRepository;
+use App\Service\Auth\GenerateSendToken;
 use App\Service\Auth\PasswordSetter;
 use App\Service\Mailer\SendPasswordToken\SendPasswordToken;
 use Doctrine\ORM\EntityManagerInterface;
+use phpDocumentor\Reflection\Types\Boolean;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,12 +23,20 @@ class ApiRegisterController extends AppController
 {
   public PasswordSetter $passwordSetter;
   public SendPasswordToken $setPasswordToken;
+  public GenerateSendToken $generateSendToken;
 
-  public function __construct(SerializerInterface $serializer, EntityManagerInterface $manager, PasswordSetter $passwordSetter, SendPasswordToken $setPasswordToken)
+  public function __construct(
+    SerializerInterface $serializer,
+    EntityManagerInterface $manager,
+    PasswordSetter $passwordSetter,
+    SendPasswordToken $setPasswordToken,
+    GenerateSendToken $generateSendToken
+  )
   {
     parent::__construct($serializer, $manager);
     $this->passwordSetter = $passwordSetter;
     $this->setPasswordToken = $setPasswordToken;
+    $this->generateSendToken = $generateSendToken;
   }
 
   #[Route('/api/auth/register', name: 'app_api_register', options: [
@@ -44,10 +54,7 @@ class ApiRegisterController extends AppController
     $formData = json_decode($request->getContent(), true);
     $form->submit($formData);
     if ($form->isSubmitted() && $form->isValid()) {
-      $user->generateToken("0123456789", 6, false);
-      $this->em->persist($user);
-      $this->em->flush();
-      $this->setPasswordToken->sendEmail($user->getEmail(), $user->getUsername(), $user->getToken());
+      $this->generateSendToken->generateSend($user);
       return $this->jsonSuccess(null, "User created", Response::HTTP_CREATED);
     } else {
       $errors = $this->getFormErrorsFormType($form);
@@ -120,7 +127,12 @@ class ApiRegisterController extends AppController
     if (!isset($formData['email'])) {
       return $this->jsonBadRequest("Missing data");
     }
-    $user = $userRepository->findOneBy(['email' => $email]);
-    return $this->jsonSuccess(!!$user && !in_array("ROLE_ACTIVE", $user->getRoles()));
+    $user = $userRepository->findOneBy(['email' => $formData['email']]);
+    if (!$user) {
+      return $this->jsonNotFound('User');
+    }
+    $isActive = in_array("ROLE_ACTIVE", $user->getRoles());
+    $this->generateSendToken->generateSend($user, $isActive);
+    return $this->jsonSuccess(["isActive" => $isActive]);
   }
 }

@@ -56,7 +56,9 @@ class DefaultController extends AppController
                 $controller = $controllerAction[0];
                 if (!in_array($controller, $this->unauthorized)) {
                     $controllerCensored = $this->cleanRoute($controller);
-                    $routes[$controllerCensored][] = $this->getDoc($params);
+                    if (!str_contains($controllerCensored, "api_platform.")) {
+                      $routes[$controllerCensored][] = $this->getDoc($params);
+                    }
                 }
             }
         }

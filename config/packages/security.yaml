@@ -20,6 +20,9 @@ security:
         check_path: /api/auth/login
         success_handler: lexik_jwt_authentication.handler.authentication_success
         failure_handler: lexik_jwt_authentication.handler.authentication_failure
+    doc:
+      pattern: ^/api/docs
+      stateless: true
     api:
       pattern: ^/api
       stateless: true
@@ -38,6 +41,7 @@ security:
   # Note: Only the *first* access control that matches will be used
   access_control:
     - { path: ^/api/auth, roles: PUBLIC_ACCESS }
+    - { path: ^/api/docs, roles: PUBLIC_ACCESS }
     - { path: ^/api/admin, roles: ROLE_ADMIN }
     - { path: ^/api, roles: IS_AUTHENTICATED_REMEMBERED }
 
