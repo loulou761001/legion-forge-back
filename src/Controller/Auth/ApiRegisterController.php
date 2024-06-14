@@ -31,6 +31,11 @@ class ApiRegisterController extends AppController
 
   #[Route('/api/auth/register', name: 'app_api_register', options: [
     'security' => "public",
+    'data' => [
+      'email' => "string",
+      'username' => "string",
+      'eulaAgreement' => "boolean",
+    ]
   ], methods: ['POST'])]
   public function register(Request $request): JsonResponse
   {
@@ -52,6 +57,10 @@ class ApiRegisterController extends AppController
 
   #[Route('/api/auth/check_token/', name: 'app_api_check_token', options: [
     'security' => 'public',
+    'data' => [
+      'email' => "string",
+      'token' => "string",
+    ]
   ], methods: ['POST'])]
   public function checkToken(Request $request, UserRepository $userRepository): JsonResponse
   {
@@ -71,6 +80,12 @@ class ApiRegisterController extends AppController
 
   #[Route('/api/auth/set_password/', name: 'app_api_set_password', options: [
     'security' => 'public',
+    'data' => [
+      'email' => "string",
+      'token' => "string",
+      'plainPassword' => "string",
+      'userId' => "int",
+    ]
   ], methods: ['POST'])]
   public function setPassword(Request $request, UserRepository $userRepository, UserPasswordHasherInterface $hasher): JsonResponse
   {
@@ -91,5 +106,21 @@ class ApiRegisterController extends AppController
       $errors = $this->getFormErrorsFormType($form);
       return $this->jsonBadRequest($errors);
     }
+  }
+
+  #[Route('/api/auth/check_reset_email/', name: 'app_api_check_reset_email', options: [
+    'security' => 'public',
+    'data' => [
+      'email' => "string",
+    ]
+  ], methods: ['POST'])]
+  public function checkResetEmail(Request $request, UserRepository $userRepository): JsonResponse
+  {
+    $formData = json_decode($request->getContent(), true);
+    if (!isset($formData['email'])) {
+      return $this->jsonBadRequest("Missing data");
+    }
+    $user = $userRepository->findOneBy(['email' => $email]);
+    return $this->jsonSuccess(!!$user && !in_array("ROLE_ACTIVE", $user->getRoles()));
   }
 }
