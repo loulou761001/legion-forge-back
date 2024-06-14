@@ -120,7 +120,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     return $this;
   }
 
-  private array $validRoles = ["ROLE_USER", "ROLE_BANNED", "ROLE_ACTIVE", "ROLE_ARMY_CREATOR", "ROLE_GAME_CREATOR", "ROLE_ADMIN"];
+    private array $validRoles = ["ROLE_USER", "ROLE_BANNED", "ROLE_ACTIVE", "ROLE_ARMY_CREATOR", "ROLE_GAME_CREATOR", "ROLE_ADMIN"];
 
   public function addRole(string $role): static
   {
