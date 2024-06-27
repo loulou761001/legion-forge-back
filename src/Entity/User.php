@@ -2,7 +2,10 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
@@ -20,6 +23,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity('email')]
 #[UniqueEntity('username')]
 #[UniqueEntity('slug')]
+#[ApiResource]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
   #[ORM\Id]
@@ -31,14 +35,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[ORM\Column(length: 180, unique: true)]
   #[Assert\NotBlank]
   #[Assert\Length(min: 6, max: 36)]
-  #[Groups(['user_no_pass', 'user_admin'])]
+  #[Groups(['user_no_pass', 'user_admin', 'user_public'])]
   private ?string $username = null;
 
   /**
    * @var list<string> The user roles
    */
   #[ORM\Column]
-  #[Groups(['user_no_pass', 'user_admin'])]
+  #[Groups(['user_no_pass', 'user_admin', 'user_public'])]
   private array $roles = ['ROLE_USER'];
 
   /**
@@ -48,7 +52,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   private ?string $password = null;
 
   #[ORM\Column(length: 180, unique: true, nullable: true)]
-  #[Groups(['user_no_pass', 'user_admin'])]
+  #[Groups(['user_no_pass', 'user_admin', 'user_public'])]
   private ?string $slug = null;
 
   #[ORM\Column(length: 255, nullable: true)]
@@ -69,21 +73,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[Groups(['user_no_pass', 'user_admin'])]
   private ?\DateTimeImmutable $createdAt = null;
 
+  private array $validRoles = ["ROLE_USER", "ROLE_BANNED", "ROLE_ACTIVE", "ROLE_ARMY_CREATOR", "ROLE_GAME_CREATOR", "ROLE_ADMIN"];
+
+  /**
+   * @var Collection<int, GameSystem>
+   */
+  #[ORM\OneToMany(targetEntity: GameSystem::class, mappedBy: 'createdBy', orphanRemoval: true)]
+  private Collection $gameSystems;
+  /**
+   * @var Collection<int, Army>
+   */
+  #[ORM\OneToMany(targetEntity: Army::class, mappedBy: 'createdBy', orphanRemoval: true)]
+  private Collection $armies;
+
+  public function __construct()
+  {
+    $this->gameSystems = new ArrayCollection();
+    $this->armies = new ArrayCollection();
+  }
+
   public function getId(): ?int
   {
     return $this->id;
-  }
-
-  public function getUsername(): ?string
-  {
-    return $this->username;
-  }
-
-  public function setUsername(string $username): static
-  {
-    $this->username = trim($username);
-
-    return $this;
   }
 
   /**
@@ -94,6 +105,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   public function getUserIdentifier(): string
   {
     return (string)$this->username;
+  }
+
+  public function addRole(string $role): static
+  {
+    if (!in_array($role, $this->validRoles) || in_array($role, $this->getRoles())) {
+      return $this;
+    }
+    $newRoles = [...$this->roles];
+    $newRoles[] = $role;
+    $this->roles = $newRoles;
+    return $this;
   }
 
   /**
@@ -117,19 +139,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   {
     $this->roles = $roles;
 
-    return $this;
-  }
-
-    private array $validRoles = ["ROLE_USER", "ROLE_BANNED", "ROLE_ACTIVE", "ROLE_ARMY_CREATOR", "ROLE_GAME_CREATOR", "ROLE_ADMIN"];
-
-  public function addRole(string $role): static
-  {
-    if (!in_array($role, $this->validRoles) || in_array($role, $this->getRoles())) {
-      return $this;
-    }
-    $newRoles = [...$this->roles];
-    $newRoles[] = $role;
-    $this->roles = $newRoles;
     return $this;
   }
 
@@ -185,30 +194,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     return $this;
   }
 
-  public function getToken(): ?string
-  {
-    return $this->token;
-  }
-
-  public function setToken(?string $token): static
-  {
-    $this->token = $token;
-
-    return $this;
-  }
-
-  public function getTokenTime(): ?\DateTimeInterface
-  {
-    return $this->tokenTime;
-  }
-
-  public function setTokenTime(?\DateTimeInterface $tokenTime): static
-  {
-    $this->tokenTime = $tokenTime;
-
-    return $this;
-  }
-
   public function generateToken(
     string $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
     int    $length = 24,
@@ -243,6 +228,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     return false;
   }
 
+  public function getToken(): ?string
+  {
+    return $this->token;
+  }
+
+  public function setToken(?string $token): static
+  {
+    $this->token = $token;
+
+    return $this;
+  }
+
+  public function getTokenTime(): ?\DateTimeInterface
+  {
+    return $this->tokenTime;
+  }
+
+  public function setTokenTime(?\DateTimeInterface $tokenTime): static
+  {
+    $this->tokenTime = $tokenTime;
+
+    return $this;
+  }
+
   public function getEmail(): ?string
   {
     return $this->email;
@@ -272,8 +281,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     return (isset($this->password) && in_array("ROLE_ACTIVE", $this->roles) && !in_array("ROLE_BANNED", $this->roles));
   }
 
-//  PERSIST AND UPDATE FUNCTIONS
-
   #[ORM\PrePersist]
   public function setCreatedAtOnPersist(): void
   {
@@ -290,6 +297,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     $this->setSlug($slug);
   }
 
+//  PERSIST AND UPDATE FUNCTIONS
+
+  public function getUsername(): ?string
+  {
+    return $this->username;
+  }
+
+  public function setUsername(string $username): static
+  {
+    $this->username = trim($username);
+
+    return $this;
+  }
+
   #[ORM\PreUpdate]
   public function setSlugOnUpdate(PreUpdateEventArgs $args): void
   {
@@ -299,5 +320,65 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
       $slug = $slugger->slug($username);
       $this->setSlug($slug);
     }
+  }
+
+  /**
+   * @return Collection<int, GameSystem>
+   */
+  public function getGameSystems(): Collection
+  {
+    return $this->gameSystems;
+  }
+
+  public function addGameSystem(GameSystem $gameSystem): static
+  {
+    if (!$this->gameSystems->contains($gameSystem)) {
+      $this->gameSystems->add($gameSystem);
+      $gameSystem->setCreatedBy($this);
+    }
+
+    return $this;
+  }
+
+  public function removeGameSystem(GameSystem $gameSystem): static
+  {
+    if ($this->gameSystems->removeElement($gameSystem)) {
+      // set the owning side to null (unless already changed)
+      if ($gameSystem->getCreatedBy() === $this) {
+        $gameSystem->setCreatedBy(null);
+      }
+    }
+
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, Army>
+   */
+  public function getArmies(): Collection
+  {
+    return $this->armies;
+  }
+
+  public function addArmy(Army $army): static
+  {
+    if (!$this->armies->contains($army)) {
+      $this->armies->add($army);
+      $army->setCreatedBy($this);
+    }
+
+    return $this;
+  }
+
+  public function removeArmy(Army $army): static
+  {
+    if ($this->armies->removeElement($army)) {
+      // set the owning side to null (unless already changed)
+      if ($army->getCreatedBy() === $this) {
+        $army->setCreatedBy(null);
+      }
+    }
+
+    return $this;
   }
 }

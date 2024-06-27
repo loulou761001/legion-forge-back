@@ -7,6 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Form;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 
@@ -18,6 +19,11 @@ class AppController extends AbstractController
 
   }
 
+  public function jsonBadRequest(string|array $errors): JsonResponse
+  {
+    return new JsonResponse(['status' => 'error', 'errors' => $errors], Response::HTTP_BAD_REQUEST);
+  }
+
   protected function jsonNotFound(string $name = 'entity'): JsonResponse
   {
     return new JsonResponse(
@@ -26,9 +32,13 @@ class AppController extends AbstractController
     );
   }
 
-  public function jsonBadRequest(string|array $errors): JsonResponse
+  protected function checkIfUserIsActive(): ?UserInterface
   {
-    return new JsonResponse(['status' => 'error', 'errors' => $errors], Response::HTTP_BAD_REQUEST);
+    $user = $this->getUser();
+    if (!$user || !in_array("ROLE_ACTIVE", $user->getRoles()) || in_array("ROLE_BANNED", $user->getRoles())) {
+      $this->jsonUnauthorized(in_array("ROLE_BANNED", $user->getRoles()) ? "User is banned." : "User is not active.");
+    }
+    return $user;
   }
 
   public function jsonUnauthorized(string|array $errors): JsonResponse
@@ -39,9 +49,8 @@ class AppController extends AbstractController
   protected function jsonSuccess(array|int|string $data = null, string $message = null, int $responseCode = Response::HTTP_OK): JsonResponse
   {
     $response = ['status' => 'success'];
-    if ($data) {
-      $response['data'] = gettype($data) === 'string' ? json_decode($data) : $data;
-    }
+    $response['data'] = gettype($data) === 'string' ? json_decode($data) : $data;
+    
     if ($message) {
       $response['message'] = $message;
     }
@@ -82,5 +91,10 @@ class AppController extends AbstractController
       }
     }
     return $errors;
+  }
+
+  protected function getIdNumberFromString($idString)
+  {
+    return explode("/", $idString)[3];
   }
 }

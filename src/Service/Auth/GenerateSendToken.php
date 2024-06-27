@@ -5,7 +5,6 @@ namespace App\Service\Auth;
 use App\Entity\User;
 use App\Service\Mailer\SendPasswordToken\SendPasswordToken;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Serializer\SerializerInterface;
 
 class GenerateSendToken
 {
