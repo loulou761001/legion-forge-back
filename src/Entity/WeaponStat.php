@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\WeaponStatRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: WeaponStatRepository::class)]
+class WeaponStat
+{
+  #[ORM\Id]
+  #[ORM\GeneratedValue]
+  #[ORM\Column]
+  private ?int $id = null;
+
+  #[ORM\ManyToOne(inversedBy: 'stats')]
+  #[ORM\JoinColumn(nullable: false)]
+  private ?Weapon $weapon = null;
+
+  #[ORM\ManyToOne]
+  #[ORM\JoinColumn(nullable: false)]
+  private ?Stat $stat = null;
+
+  #[ORM\Column]
+  private ?int $value = null;
+
+  public function getId(): ?int
+  {
+    return $this->id;
+  }
+
+  public function getWeapon(): ?Weapon
+  {
+    return $this->weapon;
+  }
+
+  public function setWeapon(?Weapon $weapon): static
+  {
+    $this->weapon = $weapon;
+
+    return $this;
+  }
+
+  public function getStat(): ?Stat
+  {
+    return $this->stat;
+  }
+
+  public function setStat(?Stat $stat): static
+  {
+    $this->stat = $stat;
+
+    return $this;
+  }
+
+  public function getValue(): ?int
+  {
+    return $this->value;
+  }
+
+  public function setValue(int $value): static
+  {
+    $this->value = $value;
+
+    return $this;
+  }
+}

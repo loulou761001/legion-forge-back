@@ -37,10 +37,12 @@ class GameSystem
 
   #[ORM\Column(length: 255)]
   #[Groups(['base_info'])]
+  #[Assert\Length(min: 6, max: 255)]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, unique: true, nullable: true)]
   #[Groups(['base_info'])]
+  #[Assert\Length(min: 6, max: 255)]
   private ?string $slug = null;
 
   #[ORM\Column(type: Types::TEXT)]
@@ -80,12 +82,19 @@ class GameSystem
   #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', orphanRemoval: true)]
   private Collection $stats;
 
+  /**
+   * @var Collection<int, Weapon>
+   */
+  #[ORM\OneToMany(targetEntity: Weapon::class, mappedBy: 'game', orphanRemoval: true)]
+  private Collection $weapons;
+
   public function __construct()
   {
     $this->tags = new ArrayCollection();
     $this->armies = new ArrayCollection();
     $this->specialRules = new ArrayCollection();
     $this->stats = new ArrayCollection();
+    $this->weapons = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -233,29 +242,29 @@ class GameSystem
    */
   public function getSpecialRules(): Collection
   {
-      return $this->specialRules;
+    return $this->specialRules;
   }
 
   public function addSpecialRule(SpecialRule $specialRule): static
   {
-      if (!$this->specialRules->contains($specialRule)) {
-          $this->specialRules->add($specialRule);
-          $specialRule->setGame($this);
-      }
+    if (!$this->specialRules->contains($specialRule)) {
+      $this->specialRules->add($specialRule);
+      $specialRule->setGame($this);
+    }
 
-      return $this;
+    return $this;
   }
 
   public function removeSpecialRule(SpecialRule $specialRule): static
   {
-      if ($this->specialRules->removeElement($specialRule)) {
-          // set the owning side to null (unless already changed)
-          if ($specialRule->getGame() === $this) {
-              $specialRule->setGame(null);
-          }
+    if ($this->specialRules->removeElement($specialRule)) {
+      // set the owning side to null (unless already changed)
+      if ($specialRule->getGame() === $this) {
+        $specialRule->setGame(null);
       }
+    }
 
-      return $this;
+    return $this;
   }
 
   /**
@@ -263,28 +272,58 @@ class GameSystem
    */
   public function getStats(): Collection
   {
-      return $this->stats;
+    return $this->stats;
   }
 
   public function addStat(Stat $stat): static
   {
-      if (!$this->stats->contains($stat)) {
-          $this->stats->add($stat);
-          $stat->setGame($this);
-      }
+    if (!$this->stats->contains($stat)) {
+      $this->stats->add($stat);
+      $stat->setGame($this);
+    }
 
-      return $this;
+    return $this;
   }
 
   public function removeStat(Stat $stat): static
   {
-      if ($this->stats->removeElement($stat)) {
-          // set the owning side to null (unless already changed)
-          if ($stat->getGame() === $this) {
-              $stat->setGame(null);
-          }
+    if ($this->stats->removeElement($stat)) {
+      // set the owning side to null (unless already changed)
+      if ($stat->getGame() === $this) {
+        $stat->setGame(null);
       }
+    }
 
-      return $this;
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, Weapon>
+   */
+  public function getWeapons(): Collection
+  {
+    return $this->weapons;
+  }
+
+  public function addWeapon(Weapon $weapon): static
+  {
+    if (!$this->weapons->contains($weapon)) {
+      $this->weapons->add($weapon);
+      $weapon->setGame($this);
+    }
+
+    return $this;
+  }
+
+  public function removeWeapon(Weapon $weapon): static
+  {
+    if ($this->weapons->removeElement($weapon)) {
+      // set the owning side to null (unless already changed)
+      if ($weapon->getGame() === $this) {
+        $weapon->setGame(null);
+      }
+    }
+
+    return $this;
   }
 }

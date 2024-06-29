@@ -25,9 +25,11 @@ class Stat
   private ?GameSystem $game = null;
 
   #[ORM\Column(length: 255)]
+  #[Assert\Length(min: 6, max: 255)]
   private ?string $name = null;
 
   #[ORM\Column(length: 6)]
+  #[Assert\Length(min: 1, max: 6)]
   private ?string $shortName = null;
 
   #[ORM\Column(length: 6)]
