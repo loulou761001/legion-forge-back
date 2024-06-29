@@ -5,15 +5,23 @@ namespace App\Repository;
 use App\Entity\Army;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * @extends ServiceEntityRepository<Army>
  */
 class ArmyRepository extends ServiceEntityRepository
 {
-  public function __construct(ManagerRegistry $registry)
+  private $userRepository;
+  private $tagRepository;
+  private $serializer;
+
+  public function __construct(ManagerRegistry $registry, UserRepository $userRepository, TagRepository $tagRepository, SerializerInterface $serializer)
   {
     parent::__construct($registry, Army::class);
+    $this->userRepository = $userRepository;
+    $this->tagRepository = $tagRepository;
+    $this->serializer = $serializer;
   }
 
   public function findArmiesWithTags(array $tags, int $gameId = null)
@@ -35,5 +43,22 @@ class ArmyRepository extends ServiceEntityRepository
 
 
     return $qb->getQuery()->getResult();
+  }
+
+  public function getTagsAndAuthor($armyJson)
+  {
+    $createdByHydrated = $this->userRepository->find($this->getIdNumberFromString($armyJson->createdBy));
+    $armyJson->createdBy = json_decode($this->serializer->serialize($createdByHydrated, "json", ['groups' => 'user_public']));
+    foreach ($armyJson->tags as $index => $tag) {
+      $tagObj = $this->tagRepository->find($this->getIdNumberFromString($tag));
+      $armyJson->tags[$index] = json_decode($this->serializer->serialize($tagObj, "json", ['groups' => 'base_info']));
+    }
+    return $armyJson;
+  }
+
+  protected function getIdNumberFromString($idString): int
+  {
+    $idExploded = explode("/", $idString);
+    return end($idExploded);
   }
 }

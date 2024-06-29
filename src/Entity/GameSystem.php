@@ -68,10 +68,24 @@ class GameSystem
   #[ORM\OneToMany(targetEntity: Army::class, mappedBy: 'gameSystem')]
   private Collection $armies;
 
+  /**
+   * @var Collection<int, SpecialRule>
+   */
+  #[ORM\OneToMany(targetEntity: SpecialRule::class, mappedBy: 'game', orphanRemoval: true)]
+  private Collection $specialRules;
+
+  /**
+   * @var Collection<int, Stat>
+   */
+  #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', orphanRemoval: true)]
+  private Collection $stats;
+
   public function __construct()
   {
     $this->tags = new ArrayCollection();
     $this->armies = new ArrayCollection();
+    $this->specialRules = new ArrayCollection();
+    $this->stats = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -212,5 +226,65 @@ class GameSystem
     }
 
     return $this;
+  }
+
+  /**
+   * @return Collection<int, SpecialRule>
+   */
+  public function getSpecialRules(): Collection
+  {
+      return $this->specialRules;
+  }
+
+  public function addSpecialRule(SpecialRule $specialRule): static
+  {
+      if (!$this->specialRules->contains($specialRule)) {
+          $this->specialRules->add($specialRule);
+          $specialRule->setGame($this);
+      }
+
+      return $this;
+  }
+
+  public function removeSpecialRule(SpecialRule $specialRule): static
+  {
+      if ($this->specialRules->removeElement($specialRule)) {
+          // set the owning side to null (unless already changed)
+          if ($specialRule->getGame() === $this) {
+              $specialRule->setGame(null);
+          }
+      }
+
+      return $this;
+  }
+
+  /**
+   * @return Collection<int, Stat>
+   */
+  public function getStats(): Collection
+  {
+      return $this->stats;
+  }
+
+  public function addStat(Stat $stat): static
+  {
+      if (!$this->stats->contains($stat)) {
+          $this->stats->add($stat);
+          $stat->setGame($this);
+      }
+
+      return $this;
+  }
+
+  public function removeStat(Stat $stat): static
+  {
+      if ($this->stats->removeElement($stat)) {
+          // set the owning side to null (unless already changed)
+          if ($stat->getGame() === $this) {
+              $stat->setGame(null);
+          }
+      }
+
+      return $this;
   }
 }

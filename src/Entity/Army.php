@@ -11,6 +11,7 @@ use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -24,23 +25,29 @@ class Army
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
+  #[Groups(['explore_info', 'full_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne(inversedBy: 'armies')]
   #[ORM\JoinColumn(nullable: false)]
+  #[Groups(['explore_info', 'full_info'])]
   private ?User $createdBy = null;
 
   #[ORM\Column(length: 255)]
+  #[Groups(['explore_info', 'full_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, unique: true, nullable: true)]
+  #[Groups(['explore_info'])]
   private ?string $slug = null;
 
   #[ORM\Column(type: Types::TEXT)]
   #[Assert\Length(min: 24, max: 4000)]
+  #[Groups(['explore_info', 'full_info'])]
   private ?string $description = null;
 
-  #[ORM\Column(length: 255, nullable: true)]
+  #[ORM\Column(length: 128, nullable: true)]
+  #[Groups(['explore_info'])]
   private ?string $shortDescription = null;
 
   /**
@@ -50,15 +57,28 @@ class Army
   #[Assert\Count(
     max: 20,
   )]
+  #[Groups(['explore_info', 'full_info'])]
   private Collection $tags;
 
   #[ORM\ManyToOne(inversedBy: 'armies')]
   #[ORM\JoinColumn(nullable: false)]
+  #[Groups(['explore_info', 'full_info'])]
   private ?GameSystem $gameSystem = null;
+
+  /**
+   * @var Collection<int, Unit>
+   */
+  #[ORM\OneToMany(targetEntity: Unit::class, mappedBy: 'army')]
+  #[Groups(['full_info'])]
+  private Collection $units;
+
+  #[Groups(['explore_info'])]
+  private int $unitCount;
 
   public function __construct()
   {
     $this->tags = new ArrayCollection();
+    $this->units = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -137,7 +157,11 @@ class Army
 
   public function getShortDescription(): ?string
   {
-    return $this->shortDescription;
+    if ($this->shortDescription && strlen($this->shortDescription) > 0) {
+      return $this->shortDescription;
+    } else return strlen($this->description) > 128
+      ? substr($this->description, 0, 125) . '...'
+      : $this->description;
   }
 
   public function setShortDescription(?string $shortDescription): static
@@ -173,13 +197,48 @@ class Army
 
   public function getGameSystem(): ?GameSystem
   {
-      return $this->gameSystem;
+    return $this->gameSystem;
   }
 
   public function setGameSystem(?GameSystem $gameSystem): static
   {
-      $this->gameSystem = $gameSystem;
+    $this->gameSystem = $gameSystem;
 
-      return $this;
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, Unit>
+   */
+  public function getUnits(): Collection
+  {
+    return $this->units;
+  }
+
+  public function getUnitCount(): int
+  {
+    return count($this->units);
+  }
+
+  public function addUnit(Unit $unit): static
+  {
+    if (!$this->units->contains($unit)) {
+      $this->units->add($unit);
+      $unit->setArmy($this);
+    }
+
+    return $this;
+  }
+
+  public function removeUnit(Unit $unit): static
+  {
+    if ($this->units->removeElement($unit)) {
+      // set the owning side to null (unless already changed)
+      if ($unit->getArmy() === $this) {
+        $unit->setArmy(null);
+      }
+    }
+
+    return $this;
   }
 }

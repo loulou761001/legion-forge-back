@@ -50,7 +50,7 @@ class AppController extends AbstractController
   {
     $response = ['status' => 'success'];
     $response['data'] = gettype($data) === 'string' ? json_decode($data) : $data;
-    
+
     if ($message) {
       $response['message'] = $message;
     }
@@ -93,8 +93,9 @@ class AppController extends AbstractController
     return $errors;
   }
 
-  protected function getIdNumberFromString($idString)
+  protected function getIdNumberFromString($idString): int
   {
-    return explode("/", $idString)[3];
+    $idExploded = explode("/", $idString);
+    return end($idExploded);
   }
 }

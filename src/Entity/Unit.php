@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;
+use App\Repository\UnitRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: UnitRepository::class)]
+#[ApiResource]
+class Unit
+{
+  #[ORM\Id]
+  #[ORM\GeneratedValue]
+  #[ORM\Column]
+  #[Groups(['base_info', 'details_info'])]
+  private ?int $id = null;
+
+  #[ORM\ManyToOne]
+  #[ORM\JoinColumn(nullable: false)]
+  private ?User $createdBy = null;
+
+  #[ORM\Column]
+  #[Assert\Length(min: 1, max: 99)]
+  #[Groups(['base_info', 'details_info'])]
+  private ?int $modelCount = null;
+
+  #[ORM\Column(length: 64)]
+  #[Assert\Length(min: 6, max: 64)]
+  #[Groups(['base_info', 'details_info'])]
+  private ?string $name = null;
+
+  #[ORM\Column(type: Types::TEXT, nullable: true)]
+  #[Assert\Length(min: 24, max: 4000)]
+  #[Groups(['base_info', 'details_info'])]
+  private ?string $description = null;
+
+  #[ORM\ManyToOne(inversedBy: 'units')]
+  private ?Army $army = null;
+
+  #[ORM\Column]
+  #[Groups(['details_info'])]
+  private bool $isHq = false;
+
+  #[ORM\Column]
+  #[Assert\Length(min: 1, max: 9999)]
+  #[Groups(['details_info'])]
+  private ?int $pointsCost = null;
+
+  public function getId(): ?int
+  {
+    return $this->id;
+  }
+
+  public function getCreatedBy(): ?User
+  {
+    return $this->createdBy;
+  }
+
+  public function setCreatedBy(?User $createdBy): static
+  {
+    $this->createdBy = $createdBy;
+
+    return $this;
+  }
+
+  public function getModelCount(): ?int
+  {
+    return $this->modelCount;
+  }
+
+  public function setModelCount(int $modelCount): static
+  {
+    $this->modelCount = $modelCount;
+
+    return $this;
+  }
+
+  public function getName(): ?string
+  {
+    return $this->name;
+  }
+
+  public function setName(string $name): static
+  {
+    $this->name = $name;
+
+    return $this;
+  }
+
+  public function getDescription(): ?string
+  {
+    return $this->description;
+  }
+
+  public function setDescription(?string $description): static
+  {
+    $this->description = $description;
+
+    return $this;
+  }
+
+  public function getArmy(): ?Army
+  {
+    return $this->army;
+  }
+
+  public function setArmy(?Army $army): static
+  {
+    $this->army = $army;
+
+    return $this;
+  }
+
+  public function isHq(): bool
+  {
+    return $this->isHq;
+  }
+
+  public function setHq(bool $isHq): static
+  {
+    $this->isHq = $isHq;
+
+    return $this;
+  }
+
+  public function getPointsCost(): ?int
+  {
+    return $this->pointsCost;
+  }
+
+  public function setPointsCost(int $pointsCost): static
+  {
+    $this->pointsCost = $pointsCost;
+
+    return $this;
+  }
+}

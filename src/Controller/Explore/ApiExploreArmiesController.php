@@ -5,8 +5,7 @@ namespace App\Controller\Explore;
 use App\Controller\AppController;
 use App\Repository\ArmyRepository;
 use App\Repository\GameSystemRepository;
-use App\Repository\TagRepository;
-use App\Repository\UserRepository;
+use App\Repository\UnitRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,24 +15,21 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ApiExploreArmiesController extends AppController
 {
-  private $tagRepository;
   private $armyRepository;
-  private $userRepository;
+  private $unitRepository;
   private $gameSystemRepository;
 
   public function __construct(
     SerializerInterface    $serializer,
     EntityManagerInterface $manager,
     ArmyRepository         $armyRepository,
-    TagRepository          $tagRepository,
-    UserRepository         $userRepository,
+    UnitRepository         $unitRepository,
     GameSystemRepository   $gameSystemRepository
   )
   {
     parent::__construct($serializer, $manager);
     $this->armyRepository = $armyRepository;
-    $this->tagRepository = $tagRepository;
-    $this->userRepository = $userRepository;
+    $this->unitRepository = $unitRepository;
     $this->gameSystemRepository = $gameSystemRepository;
   }
 
@@ -54,14 +50,8 @@ class ApiExploreArmiesController extends AppController
     $armies = $this->armyRepository->findArmiesWithTags($data["tags"], $data["gameId"] ?? null);
     $result = [];
     foreach ($armies as $army) {
-      $armyHydrated = json_decode($this->serializer->serialize($army, "json"));
-      $createdByHydrated = $this->userRepository->find($this->getIdNumberFromString($armyHydrated->createdBy));
-
-      $armyHydrated->createdBy = json_decode($this->serializer->serialize($createdByHydrated, "json", ['groups' => 'user_public']));
-      foreach ($armyHydrated->tags as $index => $tag) {
-        $tagObj = $this->tagRepository->find($this->getIdNumberFromString($tag));
-        $armyHydrated->tags[$index] = json_decode($this->serializer->serialize($tagObj, "json", ['groups' => 'base_info']));
-      }
+      $armyHydrated = json_decode($this->serializer->serialize($army, "json", ["groups" => "explore_info"]));
+      $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
 
       $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($armyHydrated->gameSystem));
       $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, "json", ['groups' => 'base_info']));
@@ -69,5 +59,33 @@ class ApiExploreArmiesController extends AppController
     }
 
     return $this->jsonSuccess($result);
+  }
+
+  #[Route('/api/armies/explore/details/{armySlug}', name: 'app_api_armies_explore_details', options: [
+    'security' => 'private',
+  ], methods: ['GET'])]
+  public function exploreArmiesDetails(Request $request, string $armySlug): JsonResponse
+  {
+    $this->checkIfUserIsActive();
+
+    $army = $this->armyRepository->findOneBy(["slug" => $armySlug]);
+
+    if ($army === null) {
+      return $this->jsonNotFound("Army");
+    }
+
+    $armyHydrated = json_decode($this->serializer->serialize($army, "json", ["groups" => "full_info"]));
+
+    $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
+
+    foreach ($armyHydrated->units as $index => $unit) {
+      $unitObj = $this->unitRepository->find($this->getIdNumberFromString($unit));
+      $armyHydrated->units[$index] = json_decode($this->serializer->serialize($unitObj, "json", ['groups' => 'details_info']));
+    }
+
+    $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($armyHydrated->gameSystem));
+    $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, "json", ['groups' => 'base_info']));
+
+    return $this->jsonSuccess(json_encode($armyHydrated));
   }
 }
