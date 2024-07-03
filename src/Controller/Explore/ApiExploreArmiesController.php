@@ -37,7 +37,8 @@ class ApiExploreArmiesController extends AppController
   #[Route('/api/armies/explore', name: 'app_api_armies_explore', options: [
     'security' => 'private',
     'data' => [
-      'filters' => ["tags" => "Array", "game" => "int"],
+      "tags" => "Array",
+      "game" => "int",
       'page' => "int",
     ]
   ], methods: ['POST'])]
@@ -47,7 +48,9 @@ class ApiExploreArmiesController extends AppController
 
     $data = json_decode($request->getContent(), true);
 
-    $armies = $this->armyRepository->findArmiesWithTags($data["tags"], $data["gameId"] ?? null);
+    $queryResult = $this->armyRepository->findArmiesWithTags($data["tags"], $data["page"] ?? 1, $data["gameId"] ?? null);
+    $armies = $queryResult["results"];
+    $totalCount = $queryResult["totalCount"];
     $result = [];
     foreach ($armies as $army) {
       $armyHydrated = json_decode($this->serializer->serialize($army, "json", ["groups" => "explore_info"]));
@@ -58,7 +61,7 @@ class ApiExploreArmiesController extends AppController
       $result[] = $armyHydrated;
     }
 
-    return $this->jsonSuccess($result);
+    return $this->jsonSuccess(["collection" => $result, "totalCount" => $totalCount]);
   }
 
   #[Route('/api/armies/explore/details/{armySlug}', name: 'app_api_armies_explore_details', options: [
@@ -79,8 +82,8 @@ class ApiExploreArmiesController extends AppController
     $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
 
     foreach ($armyHydrated->units as $index => $unit) {
-      $unitObj = $this->unitRepository->find($this->getIdNumberFromString($unit));
-      $armyHydrated->units[$index] = json_decode($this->serializer->serialize($unitObj, "json", ['groups' => 'details_info']));
+      $unitObj = $this->unitRepository->getUnitDetails($this->getIdNumberFromString($unit));
+      $armyHydrated->units[$index] = $unitObj;
     }
 
     $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($armyHydrated->gameSystem));

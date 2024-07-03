@@ -5,39 +5,37 @@ namespace App\Repository;
 use App\Entity\Unit;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * @extends ServiceEntityRepository<Unit>
  */
 class UnitRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
-        parent::__construct($registry, Unit::class);
+  private $serializer;
+  private $weaponRepository;
+
+  public function __construct(ManagerRegistry $registry, SerializerInterface $serializer, WeaponRepository $weaponRepository)
+  {
+    parent::__construct($registry, Unit::class);
+    $this->serializer = $serializer;
+    $this->weaponRepository = $weaponRepository;
+  }
+
+  public function getUnitDetails(int $unitId)
+  {
+    $unitFound = $this->find($unitId);
+    $unitObj = json_decode($this->serializer->serialize($unitFound, "json", ['groups' => 'details_info']));
+    foreach ($unitFound->getWeapons() as $weaponIndex => $weapon) {
+      $unitObj->weapons[$weaponIndex] = $this->weaponRepository->getWeaponDetails($weapon);
     }
 
-    //    /**
-    //     * @return Unit[] Returns an array of Unit objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('u.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    return $unitObj;
+  }
 
-    //    public function findOneBySomeField($value): ?Unit
-    //    {
-    //        return $this->createQueryBuilder('u')
-    //            ->andWhere('u.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+  private function getIdNumberFromString(string $idString)
+  {
+    $idExploded = explode("/", $idString);
+    return end($idExploded);
+  }
 }

@@ -39,11 +39,18 @@ class Weapon
    */
   #[ORM\OneToMany(targetEntity: WeaponStat::class, mappedBy: 'weapon', orphanRemoval: true)]
   #[Assert\Count(max: 20)]
-  private Collection $stats;
+  private Collection $weaponStats;
+
+  /**
+   * @var Collection<int, SpecialRule>
+   */
+  #[ORM\ManyToMany(targetEntity: SpecialRule::class, inversedBy: 'weapons')]
+  private Collection $rules;
 
   public function __construct()
   {
-    $this->stats = new ArrayCollection();
+    $this->weaponStats = new ArrayCollection();
+    $this->rules = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -102,30 +109,65 @@ class Weapon
   /**
    * @return Collection<int, WeaponStat>
    */
-  public function getStats(): Collection
+  public function getWeaponStats(): Collection
   {
-    return $this->stats;
+    return $this->weaponStats;
   }
 
-  public function addStat(WeaponStat $stat): static
+  public function getStats(): Collection
   {
-    if (!$this->stats->contains($stat)) {
-      $this->stats->add($stat);
-      $stat->setWeapon($this);
+    $weaponStats = $this->weaponStats;
+    $stats = array_map(function ($ws) {
+      $stat = $ws->getStat();
+      $stat->setValue($ws->getValue());
+      return $stat;
+    }, $weaponStats->toArray());
+    return new ArrayCollection($stats);
+  }
+
+  public function addWeaponStat(WeaponStat $weaponStat): static
+  {
+    if (!$this->weaponStats->contains($weaponStat)) {
+      $this->weaponStats->add($weaponStat);
+      $weaponStat->setWeapon($this);
     }
 
     return $this;
   }
 
-  public function removeStat(WeaponStat $stat): static
+  public function removeWeaponStat(WeaponStat $weaponStat): static
   {
-    if ($this->stats->removeElement($stat)) {
+    if ($this->weaponStats->removeElement($weaponStat)) {
       // set the owning side to null (unless already changed)
-      if ($stat->getWeapon() === $this) {
-        $stat->setWeapon(null);
+      if ($weaponStat->getWeapon() === $this) {
+        $weaponStat->setWeapon(null);
       }
     }
 
     return $this;
+  }
+
+  /**
+   * @return Collection<int, SpecialRule>
+   */
+  public function getRules(): Collection
+  {
+      return $this->rules;
+  }
+
+  public function addRule(SpecialRule $rule): static
+  {
+      if (!$this->rules->contains($rule)) {
+          $this->rules->add($rule);
+      }
+
+      return $this;
+  }
+
+  public function removeRule(SpecialRule $rule): static
+  {
+      $this->rules->removeElement($rule);
+
+      return $this;
   }
 }

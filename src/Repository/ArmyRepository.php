@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Army;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Serializer\SerializerInterface;
 
@@ -24,9 +25,9 @@ class ArmyRepository extends ServiceEntityRepository
     $this->serializer = $serializer;
   }
 
-  public function findArmiesWithTags(array $tags, int $gameId = null)
+  public function findArmiesWithTags(array $tags, int $page, int $gameId = null)
   {
-    $qb = $this->createQueryBuilder('a');
+    $qb = $this->createQueryBuilder('a')->setFirstResult(($page - 1) * 10)->setMaxResults(10);
     if (count($tags) > 0) {
       $qb->innerJoin('a.tags', 't')
         ->groupBy('a.id')
@@ -40,9 +41,9 @@ class ArmyRepository extends ServiceEntityRepository
         ->andWhere('g.id = (:gameId)')
         ->setParameter('gameId', $gameId);
     };
+    $paginator = new Paginator($qb, true);
 
-
-    return $qb->getQuery()->getResult();
+    return ["results" => $qb->getQuery()->getResult(), "totalCount" => $paginator->count()];
   }
 
   public function getTagsAndAuthor($armyJson)

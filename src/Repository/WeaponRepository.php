@@ -5,39 +5,33 @@ namespace App\Repository;
 use App\Entity\Weapon;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * @extends ServiceEntityRepository<Weapon>
  */
 class WeaponRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
-        parent::__construct($registry, Weapon::class);
+  private $serializer;
+
+  public function __construct(ManagerRegistry $registry, SerializerInterface $serializer)
+  {
+    parent::__construct($registry, Weapon::class);
+    $this->serializer = $serializer;
+  }
+
+  public function getWeaponDetails($weapon)
+  {
+    $wpnObj = [
+      "id" => $weapon->getId(),
+      "name" => $weapon->getName(),
+    ];
+    foreach ($weapon->getStats() as $statIndex => $stat) {
+      $wpnObj["stats"][$statIndex] = json_decode($this->serializer->serialize($stat, "json", ['groups' => 'base_info']));
     }
-
-    //    /**
-    //     * @return Weapon[] Returns an array of Weapon objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('w')
-    //            ->andWhere('w.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('w.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?Weapon
-    //    {
-    //        return $this->createQueryBuilder('w')
-    //            ->andWhere('w.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    foreach ($weapon->getRules() as $ruleIndex => $rule) {
+      $wpnObj["rules"][$ruleIndex] = json_decode($this->serializer->serialize($rule, "json", ['groups' => 'base_info']));
+    }
+    return $wpnObj;
+  }
 }

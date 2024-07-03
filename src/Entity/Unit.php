@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\UnitRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
@@ -49,6 +51,20 @@ class Unit
   #[Assert\Length(min: 1, max: 9999)]
   #[Groups(['details_info'])]
   private ?int $pointsCost = null;
+
+  /**
+   * @var Collection<int, UnitWeapon>
+   */
+  #[ORM\OneToMany(targetEntity: UnitWeapon::class, mappedBy: 'unit', orphanRemoval: true)]
+  private Collection $unitWeapons;
+
+  #[Groups(['details_info'])]
+  private Collection $weapons;
+
+  public function __construct()
+  {
+    $this->unitWeapons = new ArrayCollection();
+  }
 
   public function getId(): ?int
   {
@@ -135,6 +151,45 @@ class Unit
   public function setPointsCost(int $pointsCost): static
   {
     $this->pointsCost = $pointsCost;
+
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, UnitWeapon>
+   */
+  public function getUnitWeapons(): Collection
+  {
+    return $this->unitWeapons;
+  }
+
+  public function getWeapons(): Collection
+  {
+    $unitWeapons = $this->unitWeapons;
+    $weapons = array_map(function ($uw) {
+      return $uw->getWeapon();
+    }, $unitWeapons->toArray());
+    return new ArrayCollection($weapons);
+  }
+
+  public function addUnitWeapon(UnitWeapon $unitWeapon): static
+  {
+    if (!$this->unitWeapons->contains($unitWeapon)) {
+      $this->unitWeapons->add($unitWeapon);
+      $unitWeapon->setUnit($this);
+    }
+
+    return $this;
+  }
+
+  public function removeUnitWeapon(UnitWeapon $unitWeapon): static
+  {
+    if ($this->unitWeapons->removeElement($unitWeapon)) {
+      // set the owning side to null (unless already changed)
+      if ($unitWeapon->getUnit() === $this) {
+        $unitWeapon->setUnit(null);
+      }
+    }
 
     return $this;
   }

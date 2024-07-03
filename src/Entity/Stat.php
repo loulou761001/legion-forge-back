@@ -5,15 +5,20 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\StatRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StatRepository::class)]
 #[ApiResource]
 class Stat
 {
+  #[Groups(['base_info'])]
+  public ?int $value = null;
+
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
+  #[Groups(['base_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne]
@@ -24,12 +29,14 @@ class Stat
   #[ORM\JoinColumn(nullable: false)]
   private ?GameSystem $game = null;
 
-  #[ORM\Column(length: 255)]
-  #[Assert\Length(min: 6, max: 255)]
+  #[ORM\Column(length: 64)]
+  #[Assert\Length(min: 4, max: 64)]
+  #[Groups(['base_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 6)]
   #[Assert\Length(min: 1, max: 6)]
+  #[Groups(['base_info'])]
   private ?string $shortName = null;
 
   #[ORM\Column(length: 6)]
@@ -100,4 +107,17 @@ class Stat
 
     return $this;
   }
+
+  public function getValue(): ?int
+  {
+    return $this->value;
+  }
+
+  public function setValue(int $value): static
+  {
+    $this->value = $value;
+
+    return $this;
+  }
+
 }

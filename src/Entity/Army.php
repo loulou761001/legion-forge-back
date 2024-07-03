@@ -47,6 +47,7 @@ class Army
   private ?string $description = null;
 
   #[ORM\Column(length: 128, nullable: true)]
+  #[Assert\Length(min: 6, max: 128)]
   #[Groups(['explore_info'])]
   private ?string $shortDescription = null;
 

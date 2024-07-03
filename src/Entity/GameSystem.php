@@ -50,8 +50,8 @@ class GameSystem
   #[Groups(['base_info'])]
   private ?string $description = null;
 
-  #[ORM\Column(length: 255, nullable: true)]
-  #[Assert\Length(min: 6, max: 36)]
+  #[ORM\Column(length: 128, nullable: true)]
+  #[Assert\Length(min: 6, max: 128)]
   #[Groups(['base_info'])]
   private ?string $shortDescription = null;
 
@@ -74,11 +74,17 @@ class GameSystem
    * @var Collection<int, SpecialRule>
    */
   #[ORM\OneToMany(targetEntity: SpecialRule::class, mappedBy: 'game', orphanRemoval: true)]
+  #[Assert\Count(
+    max: 64,
+  )]
   private Collection $specialRules;
 
   /**
    * @var Collection<int, Stat>
    */
+  #[Assert\Count(
+    max: 20,
+  )]
   #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', orphanRemoval: true)]
   private Collection $stats;
 
