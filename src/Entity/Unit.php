@@ -32,6 +32,7 @@ class Unit
 
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 6, max: 64)]
+  #[Assert\NotBlank]
   #[Groups(['base_info', 'details_info'])]
   private ?string $name = null;
 

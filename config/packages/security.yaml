@@ -34,6 +34,8 @@ security:
     - { path: ^/api/auth, roles: PUBLIC_ACCESS }
     - { path: ^/api/docs, roles: PUBLIC_ACCESS }
     - { path: ^/api/admin, roles: ROLE_ADMIN }
+    - { path: ^/api/game_creation, roles: [ ROLE_GAME_CREATOR, ROLE_ADMIN ] }
+    - { path: ^/api/army_creation, roles: [ ROLE_ARMY_CREATOR, ROLE_ADMIN ] }
     - { path: ^/api, roles: ROLE_ACTIVE }
 
 when@test:

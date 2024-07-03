@@ -28,6 +28,7 @@ class Weapon
 
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 6, max: 64)]
+  #[Assert\NotBlank]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, nullable: true)]
@@ -152,22 +153,22 @@ class Weapon
    */
   public function getRules(): Collection
   {
-      return $this->rules;
+    return $this->rules;
   }
 
   public function addRule(SpecialRule $rule): static
   {
-      if (!$this->rules->contains($rule)) {
-          $this->rules->add($rule);
-      }
+    if (!$this->rules->contains($rule)) {
+      $this->rules->add($rule);
+    }
 
-      return $this;
+    return $this;
   }
 
   public function removeRule(SpecialRule $rule): static
   {
-      $this->rules->removeElement($rule);
+    $this->rules->removeElement($rule);
 
-      return $this;
+    return $this;
   }
 }

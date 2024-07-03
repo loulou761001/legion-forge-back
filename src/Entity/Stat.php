@@ -25,17 +25,19 @@ class Stat
   #[ORM\JoinColumn(nullable: false)]
   private ?User $createdBy = null;
 
-  #[ORM\ManyToOne(inversedBy: 'stats')]
+  #[ORM\ManyToOne(cascade: ["persist"], inversedBy: 'stats')]
   #[ORM\JoinColumn(nullable: false)]
   private ?GameSystem $game = null;
 
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 4, max: 64)]
+  #[Assert\NotBlank]
   #[Groups(['base_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 6)]
   #[Assert\Length(min: 1, max: 6)]
+  #[Assert\NotBlank]
   #[Groups(['base_info'])]
   private ?string $shortName = null;
 

@@ -32,6 +32,15 @@ class AppController extends AbstractController
     );
   }
 
+  protected function checkIfUserIsGameCreator(): ?UserInterface
+  {
+    $user = $this->checkIfUserIsActive();
+    if (!in_array("ROLE_ADMIN", $user->getRoles()) && !in_array("ROLE_GAME_CREATOR", $user->getRoles())) {
+      $this->jsonUnauthorized("User is not a game creator.");
+    }
+    return $user;
+  }
+
   protected function checkIfUserIsActive(): ?UserInterface
   {
     $user = $this->getUser();
@@ -44,6 +53,15 @@ class AppController extends AbstractController
   public function jsonUnauthorized(string|array $errors): JsonResponse
   {
     return new JsonResponse(['status' => 'error', 'errors' => $errors], Response::HTTP_UNAUTHORIZED);
+  }
+
+  protected function checkIfUserIsArmyCreator(): ?UserInterface
+  {
+    $user = $this->checkIfUserIsActive();
+    if (!in_array("ROLE_ADMIN", $user->getRoles()) && !in_array("ROLE_ARMY_CREATOR", $user->getRoles())) {
+      $this->jsonUnauthorized("User is not an army creator.");
+    }
+    return $user;
   }
 
   protected function jsonSuccess(array|int|string $data = null, string $message = null, int $responseCode = Response::HTTP_OK): JsonResponse

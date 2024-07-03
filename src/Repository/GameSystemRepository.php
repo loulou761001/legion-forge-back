@@ -16,6 +16,15 @@ class GameSystemRepository extends ServiceEntityRepository
     parent::__construct($registry, GameSystem::class);
   }
 
+  public function save(GameSystem $entity, bool $flush = false): void
+  {
+    $this->getEntityManager()->persist($entity);
+
+    if ($flush) {
+      $this->getEntityManager()->flush();
+    }
+  }
+
   public function searchGame(string $searchValue)
   {
     $qb = $this->createQueryBuilder('g');

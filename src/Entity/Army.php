@@ -43,6 +43,7 @@ class Army
 
   #[ORM\Column(type: Types::TEXT)]
   #[Assert\Length(min: 24, max: 4000)]
+  #[Assert\NotBlank]
   #[Groups(['explore_info', 'full_info'])]
   private ?string $description = null;
 

@@ -38,6 +38,7 @@ class GameSystem
   #[ORM\Column(length: 255)]
   #[Groups(['base_info'])]
   #[Assert\Length(min: 6, max: 255)]
+  #[Assert\NotBlank]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, unique: true, nullable: true)]
@@ -47,6 +48,7 @@ class GameSystem
 
   #[ORM\Column(type: Types::TEXT)]
   #[Assert\Length(min: 24, max: 4000)]
+  #[Assert\NotBlank]
   #[Groups(['base_info'])]
   private ?string $description = null;
 
@@ -60,6 +62,7 @@ class GameSystem
    */
   #[ORM\ManyToMany(targetEntity: Tag::class, inversedBy: 'tags')]
   #[Assert\Count(
+    min: 2,
     max: 20,
   )]
   private Collection $tags;
@@ -73,7 +76,7 @@ class GameSystem
   /**
    * @var Collection<int, SpecialRule>
    */
-  #[ORM\OneToMany(targetEntity: SpecialRule::class, mappedBy: 'game', orphanRemoval: true)]
+  #[ORM\OneToMany(targetEntity: SpecialRule::class, mappedBy: 'game', cascade: ["persist"], orphanRemoval: true)]
   #[Assert\Count(
     max: 64,
   )]
@@ -83,9 +86,10 @@ class GameSystem
    * @var Collection<int, Stat>
    */
   #[Assert\Count(
+    min: 1,
     max: 20,
   )]
-  #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', orphanRemoval: true)]
+  #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', cascade: ["persist"], orphanRemoval: true)]
   private Collection $stats;
 
   /**
@@ -93,6 +97,9 @@ class GameSystem
    */
   #[ORM\OneToMany(targetEntity: Weapon::class, mappedBy: 'game', orphanRemoval: true)]
   private Collection $weapons;
+
+  #[ORM\OneToOne(cascade: ['persist', 'remove'])]
+  private ?MediaObjects $RulesPdf = null;
 
   public function __construct()
   {
@@ -331,5 +338,17 @@ class GameSystem
     }
 
     return $this;
+  }
+
+  public function getRulesPdf(): ?MediaObjects
+  {
+      return $this->RulesPdf;
+  }
+
+  public function setRulesPdf(?MediaObjects $RulesPdf): static
+  {
+      $this->RulesPdf = $RulesPdf;
+
+      return $this;
   }
 }

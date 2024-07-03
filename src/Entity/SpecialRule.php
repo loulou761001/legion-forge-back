@@ -24,18 +24,20 @@ class SpecialRule
   #[ORM\JoinColumn(nullable: false)]
   private ?User $createdBy = null;
 
-  #[ORM\ManyToOne(inversedBy: 'specialRules')]
+  #[ORM\ManyToOne(cascade: ["persist"], inversedBy: 'specialRules')]
   #[ORM\JoinColumn(nullable: false)]
   private ?GameSystem $game = null;
 
   #[ORM\Column(length: 24)]
   #[Groups(['base_info'])]
   #[Assert\Length(min: 2, max: 24)]
+  #[Assert\NotBlank]
   private ?string $name = null;
 
-  #[ORM\Column(length: 255, nullable: true)]
+  #[ORM\Column(length: 255)]
   #[Groups(['base_info'])]
   #[Assert\Length(min: 12, max: 255)]
+  #[Assert\NotBlank]
   private ?string $description = null;
 
   /**
@@ -63,7 +65,7 @@ class SpecialRule
     return $this->createdBy;
   }
 
-  public function setCreatedBy(?User $createdBy): static
+  public function setCreatedBy(User $createdBy): static
   {
     $this->createdBy = $createdBy;
 
