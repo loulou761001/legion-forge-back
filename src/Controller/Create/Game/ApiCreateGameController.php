@@ -16,7 +16,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ApiCreateGameController extends AppController
 {
-  private $gameSystemRepository;
+  private GameSystemRepository $gameSystemRepository;
 
   public function __construct(
     SerializerInterface    $serializer,

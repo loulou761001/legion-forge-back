@@ -13,7 +13,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ApiCheckGameNameController extends AppController
 {
-  private $gameSystemRepository;
+  private GameSystemRepository $gameSystemRepository;
 
   public function __construct(
     SerializerInterface    $serializer,
@@ -25,7 +25,7 @@ class ApiCheckGameNameController extends AppController
     $this->gameSystemRepository = $gameSystemRepository;
   }
 
-  #[Route('/api/game_creation/check_name', name: 'app_api_game_creation_create', options: [
+  #[Route('/api/game_creation/check_name', name: 'app_api_game_creation_check_name', options: [
     'security' => 'private',
     'data' => [
       "name" => "string",
@@ -33,7 +33,6 @@ class ApiCheckGameNameController extends AppController
   ], methods: ['POST'])]
   public function checkGameName(Request $request): JsonResponse
   {
-
     $this->checkIfUserIsGameCreator();
     $data = json_decode($request->getContent(), true);
     $name = $data["name"];
