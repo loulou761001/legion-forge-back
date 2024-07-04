@@ -27,7 +27,7 @@ class Weapon
   private ?GameSystem $game = null;
 
   #[ORM\Column(length: 64)]
-  #[Assert\Length(min: 6, max: 64)]
+  #[Assert\Length(min: 2, max: 64)]
   #[Assert\NotBlank]
   private ?string $name = null;
 

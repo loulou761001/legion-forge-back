@@ -89,6 +89,7 @@ class GameSystem
     min: 1,
     max: 20,
   )]
+  #[Assert\NotBlank()]
   #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', cascade: ["persist"], orphanRemoval: true)]
   private Collection $stats;
 
@@ -96,10 +97,21 @@ class GameSystem
    * @var Collection<int, Weapon>
    */
   #[ORM\OneToMany(targetEntity: Weapon::class, mappedBy: 'game', orphanRemoval: true)]
+  #[Assert\Count(
+    min: 1,
+    max: 128,
+  )]
+  #[Assert\NotBlank()]
   private Collection $weapons;
 
   #[ORM\OneToOne(cascade: ['persist', 'remove'])]
   private ?MediaObjects $RulesPdf = null;
+
+  /**
+   * @var Collection<int, Faction>
+   */
+  #[ORM\OneToMany(targetEntity: Faction::class, mappedBy: 'game', orphanRemoval: true)]
+  private Collection $factions;
 
   public function __construct()
   {
@@ -108,6 +120,7 @@ class GameSystem
     $this->specialRules = new ArrayCollection();
     $this->stats = new ArrayCollection();
     $this->weapons = new ArrayCollection();
+    $this->factions = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -342,12 +355,42 @@ class GameSystem
 
   public function getRulesPdf(): ?MediaObjects
   {
-      return $this->RulesPdf;
+    return $this->RulesPdf;
   }
 
   public function setRulesPdf(?MediaObjects $RulesPdf): static
   {
-      $this->RulesPdf = $RulesPdf;
+    $this->RulesPdf = $RulesPdf;
+
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, Faction>
+   */
+  public function getFactions(): Collection
+  {
+      return $this->factions;
+  }
+
+  public function addFaction(Faction $faction): static
+  {
+      if (!$this->factions->contains($faction)) {
+          $this->factions->add($faction);
+          $faction->setGame($this);
+      }
+
+      return $this;
+  }
+
+  public function removeFaction(Faction $faction): static
+  {
+      if ($this->factions->removeElement($faction)) {
+          // set the owning side to null (unless already changed)
+          if ($faction->getGame() === $this) {
+              $faction->setGame(null);
+          }
+      }
 
       return $this;
   }
