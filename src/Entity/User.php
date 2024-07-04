@@ -86,17 +86,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[ORM\OneToMany(targetEntity: Army::class, mappedBy: 'createdBy', orphanRemoval: true)]
   private Collection $armies;
 
-  /**
-   * @var Collection<int, Faction>
-   */
-  #[ORM\OneToMany(targetEntity: Faction::class, mappedBy: 'createdBy', orphanRemoval: true)]
-  private Collection $factions;
-
   public function __construct()
   {
     $this->gameSystems = new ArrayCollection();
     $this->armies = new ArrayCollection();
-    $this->factions = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -389,33 +382,4 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     return $this;
   }
 
-  /**
-   * @return Collection<int, Faction>
-   */
-  public function getFactions(): Collection
-  {
-      return $this->factions;
-  }
-
-  public function addFaction(Faction $faction): static
-  {
-      if (!$this->factions->contains($faction)) {
-          $this->factions->add($faction);
-          $faction->setCreatedBy($this);
-      }
-
-      return $this;
-  }
-
-  public function removeFaction(Faction $faction): static
-  {
-      if ($this->factions->removeElement($faction)) {
-          // set the owning side to null (unless already changed)
-          if ($faction->getCreatedBy() === $this) {
-              $faction->setCreatedBy(null);
-          }
-      }
-
-      return $this;
-  }
 }
