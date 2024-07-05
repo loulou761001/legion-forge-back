@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use ApiPlatform\Serializer\Filter\GroupFilter;
 use App\Repository\GameSystemRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -19,6 +21,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: GameSystemRepository::class)]
 #[ApiResource]
+#[Put(securityPostDenormalize: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_GAME_CREATOR') and (object.createdBy == user and previous_object.createdBy == user))")]
+#[Post(securityPostDenormalize: "is_granted('ROLE_ADMIN') or is_granted('ROLE_GAME_CREATOR')")]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity('name')]
 #[UniqueEntity('slug')]
@@ -28,33 +32,34 @@ class GameSystem
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne(inversedBy: 'tags')]
   #[ORM\JoinColumn(nullable: false)]
+  #[Groups(['explore_info', 'details_info'])]
   private ?User $createdBy = null;
 
   #[ORM\Column(length: 255)]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'explore_info', 'details_info', 'details_info'])]
   #[Assert\Length(min: 6, max: 255)]
   #[Assert\NotBlank]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, unique: true, nullable: true)]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'explore_info', 'details_info'])]
   #[Assert\Length(min: 6, max: 255)]
   private ?string $slug = null;
 
   #[ORM\Column(type: Types::TEXT)]
   #[Assert\Length(min: 24, max: 4000)]
   #[Assert\NotBlank]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'explore_info', 'details_info'])]
   private ?string $description = null;
 
   #[ORM\Column(length: 128, nullable: true)]
   #[Assert\Length(min: 6, max: 128)]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'explore_info', 'details_info'])]
   private ?string $shortDescription = null;
 
   /**
@@ -65,6 +70,7 @@ class GameSystem
     min: 2,
     max: 20,
   )]
+  #[Groups(['explore_info', 'details_info'])]
   private Collection $tags;
 
   /**
@@ -75,6 +81,7 @@ class GameSystem
     min: 1,
     max: 999,
   )]
+  #[Groups(['explore_info', 'details_info'])]
   private Collection $armies;
 
   /**
@@ -84,6 +91,7 @@ class GameSystem
   #[Assert\Count(
     max: 64,
   )]
+  #[Groups(['details_info'])]
   private Collection $specialRules;
 
   /**
@@ -95,6 +103,7 @@ class GameSystem
   )]
   #[Assert\NotBlank()]
   #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', cascade: ["persist"], orphanRemoval: true)]
+  #[Groups(['details_info'])]
   private Collection $stats;
 
   /**
@@ -106,10 +115,12 @@ class GameSystem
     max: 128,
   )]
   #[Assert\NotBlank()]
+  #[Groups(['details_info'])]
   private Collection $weapons;
 
   #[ORM\OneToOne(cascade: ['persist', 'remove'])]
-  private ?MediaObjects $RulesPdf = null;
+  #[Groups(['explore_info', 'details_info'])]
+  private ?MediaObjects $rulesPdf = null;
 
   public function __construct()
   {
@@ -196,7 +207,11 @@ class GameSystem
 
   public function getShortDescription(): ?string
   {
-    return $this->shortDescription;
+    if ($this->shortDescription && strlen($this->shortDescription) > 0) {
+      return $this->shortDescription;
+    } else return strlen($this->description) > 128
+      ? substr($this->description, 0, 125) . '...'
+      : $this->description;
   }
 
   public function setShortDescription(?string $shortDescription): static
@@ -352,12 +367,12 @@ class GameSystem
 
   public function getRulesPdf(): ?MediaObjects
   {
-    return $this->RulesPdf;
+    return $this->rulesPdf;
   }
 
-  public function setRulesPdf(?MediaObjects $RulesPdf): static
+  public function setRulesPdf(?MediaObjects $rulesPdf): static
   {
-    $this->RulesPdf = $RulesPdf;
+    $this->rulesPdf = $rulesPdf;
 
     return $this;
   }

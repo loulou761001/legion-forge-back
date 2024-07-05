@@ -6,7 +6,9 @@ use App\Entity\GameSystem;
 use App\Entity\SpecialRule;
 use App\Entity\Stat;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * @extends ServiceEntityRepository<GameSystem>
@@ -17,13 +19,17 @@ class GameSystemRepository extends ServiceEntityRepository
   private SpecialRuleRepository $specialRuleRepository;
   private TagRepository $tagRepository;
   private MediaObjectsRepository $mediaObjectsRepository;
+  private UserRepository $userRepository;
+  private SerializerInterface $serializer;
 
   public function __construct(
     ManagerRegistry        $registry,
     StatRepository         $statRepository,
     SpecialRuleRepository  $specialRuleRepository,
     TagRepository          $tagRepository,
-    MediaObjectsRepository $mediaObjectsRepository
+    MediaObjectsRepository $mediaObjectsRepository,
+    UserRepository         $userRepository,
+    SerializerInterface    $serializer
   )
   {
     parent::__construct($registry, GameSystem::class);
@@ -31,6 +37,8 @@ class GameSystemRepository extends ServiceEntityRepository
     $this->specialRuleRepository = $specialRuleRepository;
     $this->tagRepository = $tagRepository;
     $this->mediaObjectsRepository = $mediaObjectsRepository;
+    $this->userRepository = $userRepository;
+    $this->serializer = $serializer;
   }
 
   public function createGame($data, $user, $file = null): GameSystem
@@ -84,6 +92,22 @@ class GameSystemRepository extends ServiceEntityRepository
     }
   }
 
+  public function findGamesWithTags(array $tags, int $page)
+  {
+    $qb = $this->createQueryBuilder('g')->setFirstResult(($page - 1) * 10)->setMaxResults(10);
+    if (count($tags) > 0) {
+      $qb->innerJoin('g.tags', 't')
+        ->groupBy('g.id')
+        ->andWhere('t.id IN (:tags)')
+        ->having('COUNT(t.id) = :tagCount')
+        ->setParameter('tags', $tags)
+        ->setParameter('tagCount', count($tags));
+    };
+    $paginator = new Paginator($qb, true);
+
+    return ["results" => $qb->getQuery()->getResult(), "totalCount" => $paginator->count()];
+  }
+
   public function checkIfGameNameExists(string $name): bool
   {
     $game = $this->createQueryBuilder('g')
@@ -101,4 +125,22 @@ class GameSystemRepository extends ServiceEntityRepository
 
     return $qb->getQuery()->getResult();
   }
+
+  public function getTagsAndAuthor($gameJson)
+  {
+    $createdByHydrated = $this->userRepository->find($this->getIdNumberFromString($gameJson->createdBy));
+    $gameJson->createdBy = json_decode($this->serializer->serialize($createdByHydrated, "json", ['groups' => 'user_public']));
+    foreach ($gameJson->tags as $index => $tag) {
+      $tagObj = $this->tagRepository->find($this->getIdNumberFromString($tag));
+      $gameJson->tags[$index] = json_decode($this->serializer->serialize($tagObj, "json", ['groups' => 'base_info']));
+    }
+    return $gameJson;
+  }
+
+  protected function getIdNumberFromString($idString): int
+  {
+    $idExploded = explode("/", $idString);
+    return end($idExploded);
+  }
+
 }

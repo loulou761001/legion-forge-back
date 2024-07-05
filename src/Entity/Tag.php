@@ -24,16 +24,16 @@ class Tag
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?int $id = null;
 
   #[ORM\Column(length: 64)]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 4)]
   #[Assert\Choice(['game', 'army'])]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?string $type = null;
 
   /**

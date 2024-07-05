@@ -12,13 +12,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource]
 class Stat
 {
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   public ?int $value = null;
 
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne]
@@ -32,16 +32,17 @@ class Stat
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 4, max: 64)]
   #[Assert\NotBlank]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 6)]
   #[Assert\Length(min: 1, max: 6)]
   #[Assert\NotBlank]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?string $shortName = null;
 
   #[ORM\Column(length: 6)]
+  #[Groups(['details_info'])]
   #[Assert\Choice(['weapon', 'unit'])]
   private ?string $type = null;
 

@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\WeaponStatRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: WeaponStatRepository::class)]
 class WeaponStat
@@ -11,6 +12,7 @@ class WeaponStat
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
+  #[Groups(['details_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne(inversedBy: 'stats')]
@@ -19,9 +21,11 @@ class WeaponStat
 
   #[ORM\ManyToOne]
   #[ORM\JoinColumn(nullable: false)]
+  #[Groups(['details_info'])]
   private ?Stat $stat = null;
 
   #[ORM\Column]
+  #[Groups(['details_info'])]
   private ?int $value = null;
 
   public function getId(): ?int

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use App\Repository\ArmyRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -17,6 +19,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ArmyRepository::class)]
 #[ApiResource]
+#[Put(securityPostDenormalize: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_ARMY_CREATOR') and (object.createdBy == user and previous_object.createdBy == user))")]
+#[Post(securityPostDenormalize: "is_granted('ROLE_ADMIN') or is_granted('ROLE_ARMY_CREATOR')")]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity('name')]
 #[UniqueEntity('slug')]
@@ -25,16 +29,16 @@ class Army
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['explore_info', 'full_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne(inversedBy: 'armies')]
   #[ORM\JoinColumn(nullable: false)]
-  #[Groups(['explore_info', 'full_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private ?User $createdBy = null;
 
   #[ORM\Column(length: 255)]
-  #[Groups(['explore_info', 'full_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, unique: true, nullable: true)]
@@ -42,14 +46,14 @@ class Army
   private ?string $slug = null;
 
   #[ORM\Column(type: Types::TEXT)]
-  #[Assert\Length(min: 24, max: 4000)]
+  #[Assert\Length(min: 12, max: 4000)]
   #[Assert\NotBlank]
-  #[Groups(['explore_info', 'full_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private ?string $description = null;
 
   #[ORM\Column(length: 128, nullable: true)]
   #[Assert\Length(min: 6, max: 128)]
-  #[Groups(['explore_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private ?string $shortDescription = null;
 
   /**
@@ -59,19 +63,19 @@ class Army
   #[Assert\Count(
     max: 20,
   )]
-  #[Groups(['explore_info', 'full_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private Collection $tags;
 
   #[ORM\ManyToOne(inversedBy: 'armies')]
   #[ORM\JoinColumn(nullable: false)]
-  #[Groups(['explore_info', 'full_info'])]
+  #[Groups(['explore_info', 'details_info'])]
   private ?GameSystem $gameSystem = null;
 
   /**
    * @var Collection<int, Unit>
    */
   #[ORM\OneToMany(targetEntity: Unit::class, mappedBy: 'army')]
-  #[Groups(['full_info'])]
+  #[Groups(['details_info'])]
   private Collection $units;
 
   #[Groups(['explore_info'])]

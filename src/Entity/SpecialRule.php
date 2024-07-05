@@ -17,7 +17,7 @@ class SpecialRule
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne]
@@ -29,13 +29,13 @@ class SpecialRule
   private ?GameSystem $game = null;
 
   #[ORM\Column(length: 24)]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   #[Assert\Length(min: 2, max: 24)]
   #[Assert\NotBlank]
   private ?string $name = null;
 
   #[ORM\Column(length: 255)]
-  #[Groups(['base_info'])]
+  #[Groups(['base_info', 'details_info'])]
   #[Assert\Length(min: 12, max: 255)]
   #[Assert\NotBlank]
   private ?string $description = null;
@@ -48,6 +48,7 @@ class SpecialRule
 
   #[ORM\Column(length: 6)]
   #[Assert\Choice(["unit", "weapon"])]
+  #[Groups(['details_info'])]
   private ?string $type = null;
 
   public function __construct()

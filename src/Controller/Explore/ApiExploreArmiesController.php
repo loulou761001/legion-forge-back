@@ -55,8 +55,7 @@ class ApiExploreArmiesController extends AppController
     foreach ($armies as $army) {
       $armyHydrated = json_decode($this->serializer->serialize($army, "json", ["groups" => "explore_info"]));
       $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
-
-      $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($armyHydrated->gameSystem));
+      $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($army->getGameSystem()->getId()));
       $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, "json", ['groups' => 'base_info']));
       $result[] = $armyHydrated;
     }
@@ -77,16 +76,10 @@ class ApiExploreArmiesController extends AppController
       return $this->jsonNotFound("Army");
     }
 
-    $armyHydrated = json_decode($this->serializer->serialize($army, "json", ["groups" => "full_info"]));
+    $armyHydrated = json_decode($this->serializer->serialize($army, "json", ["groups" => ["details_info", 'user_public']]));
 
-    $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
 
-    foreach ($armyHydrated->units as $index => $unit) {
-      $unitObj = $this->unitRepository->getUnitDetails($this->getIdNumberFromString($unit));
-      $armyHydrated->units[$index] = $unitObj;
-    }
-
-    $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($armyHydrated->gameSystem));
+    $gameObj = $this->gameSystemRepository->find($this->getIdNumberFromString($armyHydrated->gameSystem->id));
     $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, "json", ['groups' => 'base_info']));
 
     return $this->jsonSuccess(json_encode($armyHydrated));

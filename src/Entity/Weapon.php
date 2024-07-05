@@ -2,20 +2,29 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
+use ApiPlatform\Serializer\Filter\GroupFilter;
 use App\Repository\WeaponRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: WeaponRepository::class)]
 #[ApiResource]
+#[Put(securityPostDenormalize: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_GAME_CREATOR') and (object.createdBy == user and previous_object.createdBy == user))")]
+#[Post(securityPostDenormalize: "is_granted('ROLE_ADMIN') or is_granted('ROLE_GAME_CREATOR')")]
+#[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 class Weapon
 {
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
+  #[Groups(['details_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne]
@@ -29,10 +38,12 @@ class Weapon
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 2, max: 64)]
   #[Assert\NotBlank]
+  #[Groups(['details_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, nullable: true)]
   #[Assert\Length(min: 6, max: 255)]
+  #[Groups(['details_info'])]
   private ?string $description = null;
 
   /**
@@ -40,12 +51,17 @@ class Weapon
    */
   #[ORM\OneToMany(targetEntity: WeaponStat::class, mappedBy: 'weapon', orphanRemoval: true)]
   #[Assert\Count(max: 20)]
+//  #[Groups(['details_info'])]
   private Collection $weaponStats;
+
+  #[Groups(['details_info'])]
+  private Collection $stats;
 
   /**
    * @var Collection<int, SpecialRule>
    */
   #[ORM\ManyToMany(targetEntity: SpecialRule::class, inversedBy: 'weapons')]
+  #[Groups(['details_info'])]
   private Collection $rules;
 
   public function __construct()
