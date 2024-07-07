@@ -11,6 +11,8 @@ pages:
     - echo "Doing some SSH to $VM_IPADDRESS"
     - ssh-keyscan -H $VM_IPADDRESS > ~/.ssh/known_hosts
   script:
+    - ssh $SSH_USER@$VM_IPADDRESS "cd api"
+    - echo "ssh cd api done"
     - ssh $SSH_USER@$VM_IPADDRESS "cd api && git checkout master && git pull && exit"
   artifacts:
     paths:
