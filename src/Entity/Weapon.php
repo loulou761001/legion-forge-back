@@ -24,7 +24,7 @@ class Weapon
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne]
@@ -38,12 +38,12 @@ class Weapon
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 2, max: 64)]
   #[Assert\NotBlank]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, nullable: true)]
   #[Assert\Length(min: 6, max: 255)]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private ?string $description = null;
 
   /**
@@ -51,17 +51,16 @@ class Weapon
    */
   #[ORM\OneToMany(targetEntity: WeaponStat::class, mappedBy: 'weapon', orphanRemoval: true)]
   #[Assert\Count(max: 20)]
-//  #[Groups(['details_info'])]
   private Collection $weaponStats;
 
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $stats;
 
   /**
    * @var Collection<int, SpecialRule>
    */
   #[ORM\ManyToMany(targetEntity: SpecialRule::class, inversedBy: 'weapons')]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $rules;
 
   public function __construct()

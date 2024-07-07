@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use App\Repository\ArmyRepository;
@@ -19,30 +20,29 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ArmyRepository::class)]
 #[ApiResource]
-#[Put(securityPostDenormalize: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_ARMY_CREATOR') and (object.createdBy == user and previous_object.createdBy == user))")]
-#[Post(securityPostDenormalize: "is_granted('ROLE_ADMIN') or is_granted('ROLE_ARMY_CREATOR')")]
+#[Put(security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_ARMY_CREATOR') and object.createdBy == user)")]
+#[Post(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_ARMY_CREATOR')")]
+#[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the army owner.')]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity('name')]
 #[UniqueEntity('slug')]
 class Army
 {
+  #[ORM\ManyToOne(inversedBy: 'armies')]
+  #[ORM\JoinColumn(nullable: false)]
+  #[Groups(['explore_info', 'details_info'])]
+  public ?User $createdBy = null;
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
   #[Groups(['explore_info', 'details_info'])]
   private ?int $id = null;
-
-  #[ORM\ManyToOne(inversedBy: 'armies')]
-  #[ORM\JoinColumn(nullable: false)]
-  #[Groups(['explore_info', 'details_info'])]
-  private ?User $createdBy = null;
-
   #[ORM\Column(length: 255)]
-  #[Groups(['explore_info', 'details_info'])]
+  #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
   private ?string $name = null;
 
   #[ORM\Column(length: 255, unique: true, nullable: true)]
-  #[Groups(['explore_info'])]
+  #[Groups(['explore_info', 'game_armies_info'])]
   private ?string $slug = null;
 
   #[ORM\Column(type: Types::TEXT)]
@@ -53,7 +53,7 @@ class Army
 
   #[ORM\Column(length: 128, nullable: true)]
   #[Assert\Length(min: 6, max: 128)]
-  #[Groups(['explore_info', 'details_info'])]
+  #[Groups(['explore_info', 'details_info', "game_armies_info"])]
   private ?string $shortDescription = null;
 
   /**
@@ -75,10 +75,10 @@ class Army
    * @var Collection<int, Unit>
    */
   #[ORM\OneToMany(targetEntity: Unit::class, mappedBy: 'army')]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $units;
 
-  #[Groups(['explore_info'])]
+  #[Groups(['explore_info', 'game_armies_info'])]
   private int $unitCount;
 
   public function __construct()

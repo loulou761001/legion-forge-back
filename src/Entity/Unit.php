@@ -18,7 +18,7 @@ class Unit
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['base_info', 'details_info'])]
+  #[Groups(['base_info', 'details_info', 'game_armies_info'])]
   private ?int $id = null;
 
   #[ORM\ManyToOne]
@@ -27,44 +27,54 @@ class Unit
 
   #[ORM\Column]
   #[Assert\Length(min: 1, max: 99)]
-  #[Groups(['base_info', 'details_info'])]
+  #[Groups(['base_info', 'details_info', 'game_armies_info'])]
   private ?int $modelCount = null;
 
   #[ORM\Column(length: 64)]
   #[Assert\Length(min: 6, max: 64)]
   #[Assert\NotBlank]
-  #[Groups(['base_info', 'details_info'])]
+  #[Groups(['base_info', 'details_info', 'game_armies_info'])]
   private ?string $name = null;
 
   #[ORM\Column(type: Types::TEXT, nullable: true)]
-  #[Assert\Length(min: 24, max: 4000)]
-  #[Groups(['base_info', 'details_info'])]
+  #[Assert\Length(min: 6, max: 400)]
+  #[Groups(['base_info', 'details_info', 'game_armies_info'])]
   private ?string $description = null;
 
   #[ORM\ManyToOne(inversedBy: 'units')]
   private ?Army $army = null;
 
   #[ORM\Column]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private bool $isHq = false;
 
   #[ORM\Column]
   #[Assert\Length(min: 1, max: 9999)]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private ?int $pointsCost = null;
 
   /**
    * @var Collection<int, UnitWeapon>
    */
   #[ORM\OneToMany(targetEntity: UnitWeapon::class, mappedBy: 'unit', orphanRemoval: true)]
+  #[Assert\Count(min: 0, max: 99)]
   private Collection $unitWeapons;
 
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $weapons;
+
+  /**
+   * @var Collection<int, SpecialRule>
+   */
+  #[ORM\ManyToMany(targetEntity: SpecialRule::class, inversedBy: 'units')]
+  #[Assert\Count(min: 0, max: 20)]
+  #[Groups(['details_info', 'game_armies_info'])]
+  private Collection $specialRules;
 
   public function __construct()
   {
     $this->unitWeapons = new ArrayCollection();
+    $this->specialRules = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -191,6 +201,30 @@ class Unit
         $unitWeapon->setUnit(null);
       }
     }
+
+    return $this;
+  }
+
+  /**
+   * @return Collection<int, SpecialRule>
+   */
+  public function getSpecialRules(): Collection
+  {
+    return $this->specialRules;
+  }
+
+  public function addSpecialRule(SpecialRule $specialRule): static
+  {
+    if (!$this->specialRules->contains($specialRule)) {
+      $this->specialRules->add($specialRule);
+    }
+
+    return $this;
+  }
+
+  public function removeSpecialRule(SpecialRule $specialRule): static
+  {
+    $this->specialRules->removeElement($specialRule);
 
     return $this;
   }

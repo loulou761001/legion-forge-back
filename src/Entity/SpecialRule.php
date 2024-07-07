@@ -51,9 +51,16 @@ class SpecialRule
   #[Groups(['details_info'])]
   private ?string $type = null;
 
+  /**
+   * @var Collection<int, Unit>
+   */
+  #[ORM\ManyToMany(targetEntity: Unit::class, mappedBy: 'specialRules')]
+  private Collection $units;
+
   public function __construct()
   {
     $this->weapons = new ArrayCollection();
+    $this->units = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -146,5 +153,32 @@ class SpecialRule
     $this->type = $type;
 
     return $this;
+  }
+
+  /**
+   * @return Collection<int, Unit>
+   */
+  public function getUnits(): Collection
+  {
+      return $this->units;
+  }
+
+  public function addUnit(Unit $unit): static
+  {
+      if (!$this->units->contains($unit)) {
+          $this->units->add($unit);
+          $unit->addSpecialRule($this);
+      }
+
+      return $this;
+  }
+
+  public function removeUnit(Unit $unit): static
+  {
+      if ($this->units->removeElement($unit)) {
+          $unit->removeSpecialRule($this);
+      }
+
+      return $this;
   }
 }

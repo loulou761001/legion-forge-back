@@ -2,8 +2,11 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\Serializer\Filter\GroupFilter;
@@ -23,9 +26,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource]
 #[Put(securityPostDenormalize: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_GAME_CREATOR') and (object.createdBy == user and previous_object.createdBy == user))")]
 #[Post(securityPostDenormalize: "is_granted('ROLE_ADMIN') or is_granted('ROLE_GAME_CREATOR')")]
+#[Get]
+#[GetCollection]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity('name')]
 #[UniqueEntity('slug')]
+#[ApiFilter(SearchFilter::class, properties: ['slug' => 'exact'])]
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 class GameSystem
 {
@@ -35,9 +41,9 @@ class GameSystem
   #[Groups(['base_info', 'details_info'])]
   private ?int $id = null;
 
-  #[ORM\ManyToOne(inversedBy: 'tags')]
+  #[ORM\ManyToOne(inversedBy: 'gameSystems')]
   #[ORM\JoinColumn(nullable: false)]
-  #[Groups(['explore_info', 'details_info'])]
+  #[Groups(['explore_info', 'details_info', 'base_info'])]
   private ?User $createdBy = null;
 
   #[ORM\Column(length: 255)]
@@ -81,7 +87,7 @@ class GameSystem
     min: 1,
     max: 999,
   )]
-  #[Groups(['explore_info', 'details_info'])]
+  #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
   private Collection $armies;
 
   /**
@@ -91,7 +97,7 @@ class GameSystem
   #[Assert\Count(
     max: 64,
   )]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $specialRules;
 
   /**
@@ -103,7 +109,7 @@ class GameSystem
   )]
   #[Assert\NotBlank()]
   #[ORM\OneToMany(targetEntity: Stat::class, mappedBy: 'game', cascade: ["persist"], orphanRemoval: true)]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $stats;
 
   /**
@@ -115,7 +121,7 @@ class GameSystem
     max: 128,
   )]
   #[Assert\NotBlank()]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', 'game_armies_info'])]
   private Collection $weapons;
 
   #[ORM\OneToOne(cascade: ['persist', 'remove'])]
