@@ -9,7 +9,7 @@ pages:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
   script:
-    - ssh $SSH_USER@$VM_IPADDRESS "hostname && echo 'Welcome!!!' > welcome.txt"
+    - ssh $SSH_USER@$VM_IPADDRESS "cd api && git checkout master && git pull && exit"
   artifacts:
     paths:
       - public
