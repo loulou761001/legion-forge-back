@@ -10,7 +10,7 @@ pages:
     - chmod 700 ~/.ssh
     - echo "Doing some SSH to $VM_IPADDRESS"
   script:
-    - ssh $SSH_USER@$VM_IPADDRESS
+    - ssh $SSH_USER@$VM_IPADDRESS ls
     - echo "ssh cd api done"
     - ssh $SSH_USER@$VM_IPADDRESS "cd api && git checkout master && git pull && exit"
   artifacts:
