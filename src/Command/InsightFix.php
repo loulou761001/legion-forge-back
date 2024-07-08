@@ -19,7 +19,7 @@ class InsightFix extends Command
   {
     $testResults = exec('php ./vendor/bin/phpunit');
     dump('Results : ', $testResults);
-    if (str_contains($testResults, 'Failures')) {
+    if (str_contains($testResults, 'Failures') || str_contains($testResults, 'Errors')) {
       return Command::FAILURE;
     }
     shell_exec('php -d memory_limit=2000M ./vendor/bin/phpinsights analyse ./src/Tests ./src/Service ./src/Form ./src/DataFixtures ./src/Repository ./src/Controller ./src/Command --fix');

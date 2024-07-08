@@ -19,7 +19,7 @@ class runTests extends Command
   {
     $testResults = exec('php ./vendor/bin/phpunit');
     dump('Results : ', $testResults);
-    if (str_contains($testResults, 'Failures')) {
+    if (str_contains($testResults, 'Failures') || str_contains($testResults, 'Errors')) {
       return Command::FAILURE;
     }
     return Command::SUCCESS;
