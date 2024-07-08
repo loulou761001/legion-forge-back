@@ -91,6 +91,10 @@
   "require-dev": {
     "doctrine/doctrine-fixtures-bundle": "^3.6",
     "nunomaduro/phpinsights": "^2.11",
-    "symfony/maker-bundle": "^1.60"
+    "phpunit/phpunit": "^10.5",
+    "symfony/browser-kit": "7.1.*",
+    "symfony/css-selector": "7.1.*",
+    "symfony/maker-bundle": "^1.60",
+    "symfony/phpunit-bridge": "^7.1"
   }
 }

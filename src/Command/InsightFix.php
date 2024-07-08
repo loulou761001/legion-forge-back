@@ -12,9 +12,17 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'app:fix')]
 class InsightFix extends Command
 {
+  /**
+   * @throws \Exception
+   */
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
-    exec('php -d memory_limit=2000M ./vendor/bin/phpinsights analyse ./src/Service ./src/Form ./src/DataFixtures ./src/Repository ./src/Controller ./src/Command --fix');
+    $testResults = exec('php ./vendor/bin/phpunit');
+    dump('Results : ', $testResults);
+    if (str_contains($testResults, 'Failures')) {
+      return Command::FAILURE;
+    }
+    shell_exec('php -d memory_limit=2000M ./vendor/bin/phpinsights analyse ./src/Tests ./src/Service ./src/Form ./src/DataFixtures ./src/Repository ./src/Controller ./src/Command --fix');
     return Command::SUCCESS;
   }
 }

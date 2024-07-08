@@ -308,6 +308,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   {
     $this->username = trim($username);
 
+    $slugger = new AsciiSlugger();
+    $slug = $slugger->slug(trim($username));
+    $this->setSlug($slug);
+
     return $this;
   }
 
