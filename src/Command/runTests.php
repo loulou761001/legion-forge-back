@@ -12,16 +12,16 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'app:run:tests')]
 class runTests extends Command
 {
-  /**
-   * @throws \Exception
-   */
-  protected function execute(InputInterface $input, OutputInterface $output): int
-  {
-    $testResults = exec('php ./vendor/bin/phpunit');
-    dump('Results : ', $testResults);
-    if (str_contains($testResults, 'Failures') || str_contains($testResults, 'Errors')) {
-      return Command::FAILURE;
+    /**
+     * @throws \Exception
+     */
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $testResults = exec('php ./vendor/bin/phpunit');
+        dump('Results : ', $testResults);
+        if (str_contains($testResults, 'Failures') || str_contains($testResults, 'Errors')) {
+            return Command::FAILURE;
+        }
+        return Command::SUCCESS;
     }
-    return Command::SUCCESS;
-  }
 }

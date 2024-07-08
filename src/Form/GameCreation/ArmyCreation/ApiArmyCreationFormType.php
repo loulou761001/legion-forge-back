@@ -16,35 +16,35 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ApiArmyCreationFormType extends AbstractType
 {
-  public function buildForm(FormBuilderInterface $builder, array $options): void
-  {
-    $builder
-      ->add('name', TextType::class, [
-        'required' => true,
-      ])
-      ->add('description', TextType::class, [
-        'required' => true,
-      ])
-      ->add('shortDescription', TextType::class, [
-        'required' => false,
-      ])
-      ->add('tags', CollectionType::class, [
-        'mapped' => false,
-        'required' => true,
-        'entry_type' => IntegerType::class,
-        'allow_add' => true,
-      ])->add('gameId', IntegerType::class, [
-        'mapped' => false,
-        'required' => true,
-      ]);
-  }
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('name', TextType::class, [
+                'required' => true,
+            ])
+            ->add('description', TextType::class, [
+                'required' => true,
+            ])
+            ->add('shortDescription', TextType::class, [
+                'required' => false,
+            ])
+            ->add('tags', CollectionType::class, [
+                'mapped' => false,
+                'required' => true,
+                'entry_type' => IntegerType::class,
+                'allow_add' => true,
+            ])->add('gameId', IntegerType::class, [
+                'mapped' => false,
+                'required' => true,
+            ]);
+    }
 
-  public function configureOptions(OptionsResolver $resolver): void
-  {
-    $resolver->setDefaults([
-      'data_class' => Army::class,
-      'csrf_protection' => false,
-      'allow_extra_fields' => true,
-    ]);
-  }
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => Army::class,
+            'csrf_protection' => false,
+            'allow_extra_fields' => true,
+        ]);
+    }
 }

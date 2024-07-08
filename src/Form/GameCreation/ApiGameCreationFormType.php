@@ -20,47 +20,47 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class ApiGameCreationFormType extends AbstractType
 {
-  public function buildForm(FormBuilderInterface $builder, array $options): void
-  {
-    $builder
-      ->add('name', TextType::class, [
-        'required' => true,
-      ])
-      ->add('description', TextType::class, [
-        'required' => true,
-      ])
-      ->add('shortDescription', TextType::class, [
-        'required' => false,
-      ])
-      ->add('tags', EntityType::class, [
-        'class' => Tag::class,
-        'required' => true,
-        'multiple' => true,
-      ])
-      ->add('stats', CollectionType::class, [
-        'entry_type' => ApiArmyCreationFormType::class,
-        'required' => true,
-        'constraints' => [
-          new Assert\Valid(),
-        ],
-        'allow_add' => true,
-      ])
-      ->add('specialRules', CollectionType::class, [
-        'entry_type' => ApiRuleCreationFormType::class,
-        'required' => true,
-        'constraints' => [
-          new Assert\Valid(),
-        ],
-        'allow_add' => true,
-      ]);
-  }
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('name', TextType::class, [
+                'required' => true,
+            ])
+            ->add('description', TextType::class, [
+                'required' => true,
+            ])
+            ->add('shortDescription', TextType::class, [
+                'required' => false,
+            ])
+            ->add('tags', EntityType::class, [
+                'class' => Tag::class,
+                'required' => true,
+                'multiple' => true,
+            ])
+            ->add('stats', CollectionType::class, [
+                'entry_type' => ApiArmyCreationFormType::class,
+                'required' => true,
+                'constraints' => [
+                    new Assert\Valid(),
+                ],
+                'allow_add' => true,
+            ])
+            ->add('specialRules', CollectionType::class, [
+                'entry_type' => ApiRuleCreationFormType::class,
+                'required' => true,
+                'constraints' => [
+                    new Assert\Valid(),
+                ],
+                'allow_add' => true,
+            ]);
+    }
 
-  public function configureOptions(OptionsResolver $resolver): void
-  {
-    $resolver->setDefaults([
-      'data_class' => GameSystem::class,
-      'csrf_protection' => false,
-      'allow_extra_fields' => true,
-    ]);
-  }
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => GameSystem::class,
+            'csrf_protection' => false,
+            'allow_extra_fields' => true,
+        ]);
+    }
 }

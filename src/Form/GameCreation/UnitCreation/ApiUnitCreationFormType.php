@@ -18,49 +18,49 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ApiUnitCreationFormType extends AbstractType
 {
-  public function buildForm(FormBuilderInterface $builder, array $options): void
-  {
-    $builder
-      ->add('name', TextType::class, [
-        'required' => true,
-      ])
-      ->add('description', TextType::class, [
-        'required' => false,
-      ])
-      ->add('isHq', CheckboxType::class, [
-        'required' => true,
-      ])->add('modelCount', IntegerType::class, [
-        'required' => true,
-      ])->add('pointsCost', IntegerType::class, [
-        'required' => true,
-      ])->add('unitWeapons', CollectionType::class, [
-        'mapped' => false,
-        'required' => false,
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('name', TextType::class, [
+                'required' => true,
+            ])
+            ->add('description', TextType::class, [
+                'required' => false,
+            ])
+            ->add('isHq', CheckboxType::class, [
+                'required' => true,
+            ])->add('modelCount', IntegerType::class, [
+                'required' => true,
+            ])->add('pointsCost', IntegerType::class, [
+                'required' => true,
+            ])->add('unitWeapons', CollectionType::class, [
+                'mapped' => false,
+                'required' => false,
 
-      ])->add('specialRules', CollectionType::class, [
-        'mapped' => false,
-        'allow_add' => true,
+            ])->add('specialRules', CollectionType::class, [
+                'mapped' => false,
+                'allow_add' => true,
 
-      ])->add('weapons', CollectionType::class, [
-        'mapped' => false,
-        'required' => true,
-        'entry_type' => ApiWeaponCreationFormType::class,
-        'allow_add' => true,
-      ])->add('gameId', IntegerType::class, [
-        'mapped' => false,
-        'required' => true,
-      ])->add('armyId', IntegerType::class, [
-        'mapped' => false,
-        'required' => true,
-      ]);
-  }
+            ])->add('weapons', CollectionType::class, [
+                'mapped' => false,
+                'required' => true,
+                'entry_type' => ApiWeaponCreationFormType::class,
+                'allow_add' => true,
+            ])->add('gameId', IntegerType::class, [
+                'mapped' => false,
+                'required' => true,
+            ])->add('armyId', IntegerType::class, [
+                'mapped' => false,
+                'required' => true,
+            ]);
+    }
 
-  public function configureOptions(OptionsResolver $resolver): void
-  {
-    $resolver->setDefaults([
-      'data_class' => Unit::class,
-      'csrf_protection' => false,
-      'allow_extra_fields' => true,
-    ]);
-  }
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => Unit::class,
+            'csrf_protection' => false,
+            'allow_extra_fields' => true,
+        ]);
+    }
 }
