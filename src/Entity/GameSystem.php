@@ -208,6 +208,7 @@ class GameSystem
     if ($this->shortDescription && strlen($this->shortDescription) > 0) {
       return $this->shortDescription;
     }
+    if (!isset($this->description)) return '';
     return strlen($this->description) > 128
       ? substr($this->description, 0, 125) . '...'
       : $this->description;

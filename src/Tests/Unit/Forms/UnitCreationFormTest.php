@@ -3,7 +3,7 @@
 namespace App\Tests\Unit\Forms;
 
 use App\Entity\Unit;
-use App\Form\GameCreation\UnitCreation\ApiUnitCreationFormType;
+use App\Form\GameCreation\UnitCreation\ApiArmyCreationFormType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
 class UnitCreationFormTest extends TypeTestCase
@@ -34,7 +34,7 @@ class UnitCreationFormTest extends TypeTestCase
       ]
     ];
     $newUnit = new Unit();
-    $form = $this->factory->create(ApiUnitCreationFormType::class, $newUnit);
+    $form = $this->factory->create(ApiArmyCreationFormType::class, $newUnit);
     $form->submit($unitData);
     self::assertTrue($form->isValid());
   }

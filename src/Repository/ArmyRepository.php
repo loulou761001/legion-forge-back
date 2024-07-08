@@ -15,51 +15,87 @@ use Symfony\Component\Serializer\SerializerInterface;
  */
 class ArmyRepository extends ServiceEntityRepository
 {
-    private $userRepository;
-    private $tagRepository;
-    private $serializer;
-    public function __construct(ManagerRegistry $registry, UserRepository $userRepository, TagRepository $tagRepository, SerializerInterface $serializer)
-    {
-        parent::__construct($registry, Army::class);
-        $this->userRepository = $userRepository;
-        $this->tagRepository = $tagRepository;
-        $this->serializer = $serializer;
+  private $userRepository;
+  private $tagRepository;
+  private $serializer;
+
+  public function __construct(ManagerRegistry $registry, UserRepository $userRepository, TagRepository $tagRepository, SerializerInterface $serializer)
+  {
+    parent::__construct($registry, Army::class);
+    $this->userRepository = $userRepository;
+    $this->tagRepository = $tagRepository;
+    $this->serializer = $serializer;
+  }
+
+  public function findArmiesWithTags(array $tags, int $page, ?int $gameId = null)
+  {
+    $qb = $this->createQueryBuilder('a')->setFirstResult(($page - 1) * 10)->setMaxResults(10);
+    if (count($tags) > 0) {
+      $qb->innerJoin('a.tags', 't')
+        ->groupBy('a.id')
+        ->andWhere('t.id IN (:tags)')
+        ->having('COUNT(t.id) = :tagCount')
+        ->setParameter('tags', $tags)
+        ->setParameter('tagCount', count($tags));
+    }
+    if ($gameId) {
+      $qb->innerJoin('a.gameSystem', 'g')
+        ->andWhere('g.id = (:gameId)')
+        ->setParameter('gameId', $gameId);
+    }
+    $paginator = new Paginator($qb, true);
+    return ['results' => $qb->getQuery()->getResult(), 'totalCount' => $paginator->count()];
+  }
+
+  public function getTagsAndAuthor($armyJson)
+  {
+    $createdByHydrated = $this->userRepository->find($this->getIdNumberFromString($armyJson->createdBy));
+    $armyJson->createdBy = json_decode($this->serializer->serialize($createdByHydrated, 'json', ['groups' => 'user_public']));
+    foreach ($armyJson->tags as $index => $tag) {
+      $tagObj = $this->tagRepository->find($this->getIdNumberFromString($tag));
+      $armyJson->tags[$index] = json_decode($this->serializer->serialize($tagObj, 'json', ['groups' => 'base_info']));
+    }
+    return $armyJson;
+  }
+
+  protected function getIdNumberFromString($idString): int
+  {
+    $idExploded = explode('/', $idString);
+    return intval(end($idExploded));
+  }
+
+  public function createArmy($data, $user): Army
+  {
+    $newArmy = new Army();
+    $newArmy->setDescription($data['description']);
+    $newArmy->setName($data['name']);
+    $newArmy->setGameSystem($data['game']);
+    if (isset($data['shortDescription'])) {
+      $newArmy->setShortDescription($data['shortDescription']);
+    }
+    $newArmy->setCreatedBy($user);
+
+    foreach ($data['tags'] as $tag) {
+      $tagFound = $this->tagRepository->find($tag);
+      if ($tagFound !== null) {
+        $newArmy->addTag($tagFound);
+      }
     }
 
-    public function findArmiesWithTags(array $tags, int $page, ?int $gameId = null)
-    {
-        $qb = $this->createQueryBuilder('a')->setFirstResult(($page - 1) * 10)->setMaxResults(10);
-        if (count($tags) > 0) {
-            $qb->innerJoin('a.tags', 't')
-                ->groupBy('a.id')
-                ->andWhere('t.id IN (:tags)')
-                ->having('COUNT(t.id) = :tagCount')
-                ->setParameter('tags', $tags)
-                ->setParameter('tagCount', count($tags));
-        }
-        if ($gameId) {
-            $qb->innerJoin('a.gameSystem', 'g')
-                ->andWhere('g.id = (:gameId)')
-                ->setParameter('gameId', $gameId);
-        }
-        $paginator = new Paginator($qb, true);
-        return ['results' => $qb->getQuery()->getResult(), 'totalCount' => $paginator->count()];
+    if ($newArmy->getCreatedBy() === $newArmy->getGameSystem()->getCreatedBy()) {
+      $tagFound = $this->tagRepository->findOneBy(["name" => "Official"]);
+      $newArmy->addTag($tagFound);
     }
 
-    public function getTagsAndAuthor($armyJson)
-    {
-        $createdByHydrated = $this->userRepository->find($this->getIdNumberFromString($armyJson->createdBy));
-        $armyJson->createdBy = json_decode($this->serializer->serialize($createdByHydrated, 'json', ['groups' => 'user_public']));
-        foreach ($armyJson->tags as $index => $tag) {
-            $tagObj = $this->tagRepository->find($this->getIdNumberFromString($tag));
-            $armyJson->tags[$index] = json_decode($this->serializer->serialize($tagObj, 'json', ['groups' => 'base_info']));
-        }
-        return $armyJson;
-    }
+    $this->save($newArmy, true);
+    return $newArmy;
+  }
 
-    protected function getIdNumberFromString($idString): int
-    {
-        $idExploded = explode('/', $idString);
-        return end($idExploded);
+  public function save(Army $entity, bool $flush = false): void
+  {
+    $this->getEntityManager()->persist($entity);
+    if ($flush) {
+      $this->getEntityManager()->flush();
     }
+  }
 }

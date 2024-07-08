@@ -115,7 +115,7 @@ class Army
     $object = $args->getObject();
     $name = $object->getName();
     $slugger = new AsciiSlugger();
-    $slug = $slugger->slug($name);
+    $slug = $slugger->slug($name)->toString();
     $this->setSlug($slug);
   }
 
@@ -157,8 +157,11 @@ class Army
 
   public function getShortDescription(): ?string
   {
-    if ($this->shortDescription && strlen($this->shortDescription) > 0) {
+    if (isset($this->shortDescription) && strlen($this->shortDescription) > 0) {
       return $this->shortDescription;
+    }
+    if (!isset($this->description)) {
+      return "";
     }
     return strlen($this->description) > 128
       ? substr($this->description, 0, 125) . '...'
