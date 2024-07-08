@@ -8,8 +8,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class PasswordSetter
 {
-  public $hasher;
-  public $userRepository;
+  private UserPasswordHasherInterface $hasher;
+  private UserRepository $userRepository;
 
   public function __construct(UserPasswordHasherInterface $hasher, UserRepository $userRepository)
   {

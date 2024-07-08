@@ -6,10 +6,11 @@ use App\Constants\LogoSvg\LogosSvg;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+
 class BaseMailer
 {
-  public $mailer;
-  public $logos;
+  private MailerInterface $mailer;
+  private LogosSvg $logos;
 
   public function __construct(MailerInterface $mailer, LogosSvg $logos)
   {
@@ -40,7 +41,6 @@ class BaseMailer
     try {
       $this->mailer->send($email);
     } catch (TransportExceptionInterface $e) {
-      dump($e);
       throw $e;
     }
   }

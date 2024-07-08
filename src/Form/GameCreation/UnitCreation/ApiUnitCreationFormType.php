@@ -52,6 +52,9 @@ class ApiUnitCreationFormType extends AbstractType
       ])->add("gameId", IntegerType::class, [
         "mapped" => false,
         "required" => true,
+      ])->add("armyId", IntegerType::class, [
+        "mapped" => false,
+        "required" => true,
       ]);
   }
 

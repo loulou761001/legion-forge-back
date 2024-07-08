@@ -39,12 +39,12 @@ class ApiCreateGameController extends AppController
         "stats" => [[
           "name" => "string",
           "shortName" => "string",
-          "type" => "'unit' | 'weapon",
+          "type" => "'unit' | 'weapon'",
         ]],
         "rules" => [[
           "name" => "string",
           "description" => "string",
-          "type" => "'unit' | 'weapon",
+          "type" => "'unit' | 'weapon'",
         ]]
       ],
       "file" => "File"

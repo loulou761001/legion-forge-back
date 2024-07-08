@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Controller\Explore;
+namespace App\Controller\Create;
 
 use App\Controller\AppController;
+use App\Entity\User;
 use App\Repository\ArmyRepository;
 use App\Repository\GameSystemRepository;
 use App\Repository\MediaObjectsRepository;
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
 
-class ApiExploreGamesController extends AppController
+class ApiGetUserGamesController extends AppController
 {
   private $armyRepository;
   private $gameSystemRepository;
@@ -38,23 +39,15 @@ class ApiExploreGamesController extends AppController
   }
 
 
-  #[Route('/api/games/explore', name: 'app_api_games_explore', options: [
+  #[Route('/api/games/get_user_games', name: 'app_api_games_get_user_games', options: [
     'security' => 'private',
-    'data' => [
-      "tags" => "Array",
-      "game" => "int",
-      'page' => "int",
-    ]
-  ], methods: ['POST'])]
-  public function exploreGames(Request $request): JsonResponse
+  ], methods: ['GET'])]
+  public function getUserGames(): JsonResponse
   {
-    $this->checkIfUserIsActive();
+    /** @var User $user */
+    $user = $this->checkIfUserIsGameCreator();
 
-    $data = json_decode($request->getContent(), true);
-
-    $queryResult = $this->gameSystemRepository->findGamesWithTags($data["tags"], $data["page"] ?? 1);
-    $games = $queryResult["results"];
-    $totalCount = $queryResult["totalCount"];
+    $games = $this->gameSystemRepository->findBy(['createdBy' => $user]);
     $result = [];
     foreach ($games as $game) {
       $gameHydrated = json_decode($this->serializer->serialize($game, "json", ["groups" => "explore_info"]));
@@ -63,7 +56,7 @@ class ApiExploreGamesController extends AppController
       $result[] = $gameHydrated;
     }
 
-    return $this->jsonSuccess(["collection" => $result, "totalCount" => $totalCount]);
+    return $this->jsonSuccess(["collection" => $result]);
   }
 
   #[Route('/api/games/explore/details/{gameSlug}', name: 'app_api_games_explore_details', options: [

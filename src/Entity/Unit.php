@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use App\Repository\UnitRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -13,18 +14,17 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UnitRepository::class)]
 #[ApiResource]
+#[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the unit\'s owner.')]
 class Unit
 {
+  #[ORM\ManyToOne]
+  #[ORM\JoinColumn(nullable: false)]
+  public ?User $createdBy = null;
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
   #[Groups(['base_info', 'details_info', 'game_armies_info'])]
   private ?int $id = null;
-
-  #[ORM\ManyToOne]
-  #[ORM\JoinColumn(nullable: false)]
-  private ?User $createdBy = null;
-
   #[ORM\Column]
   #[Assert\Length(min: 1, max: 99)]
   #[Groups(['base_info', 'details_info', 'game_armies_info'])]

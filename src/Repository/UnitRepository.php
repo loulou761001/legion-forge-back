@@ -38,6 +38,7 @@ class UnitRepository extends ServiceEntityRepository
     $newUnit->setHq($data["isHq"]);
     $newUnit->setPointsCost($data["pointsCost"]);
     $newUnit->setCreatedBy($user);
+    $newUnit->setArmy($data["army"]);
     $unitWeapons = [];
     foreach ($data['weapons'] as $weaponQuantity) {
       $weaponId = $weaponQuantity["weaponId"];

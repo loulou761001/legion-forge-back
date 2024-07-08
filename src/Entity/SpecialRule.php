@@ -48,7 +48,7 @@ class SpecialRule
 
   #[ORM\Column(length: 6)]
   #[Assert\Choice(["unit", "weapon"])]
-  #[Groups(['details_info'])]
+  #[Groups(['details_info', "game_armies_info"])]
   private ?string $type = null;
 
   /**
@@ -160,25 +160,25 @@ class SpecialRule
    */
   public function getUnits(): Collection
   {
-      return $this->units;
+    return $this->units;
   }
 
   public function addUnit(Unit $unit): static
   {
-      if (!$this->units->contains($unit)) {
-          $this->units->add($unit);
-          $unit->addSpecialRule($this);
-      }
+    if (!$this->units->contains($unit)) {
+      $this->units->add($unit);
+      $unit->addSpecialRule($this);
+    }
 
-      return $this;
+    return $this;
   }
 
   public function removeUnit(Unit $unit): static
   {
-      if ($this->units->removeElement($unit)) {
-          $unit->removeSpecialRule($this);
-      }
+    if ($this->units->removeElement($unit)) {
+      $unit->removeSpecialRule($this);
+    }
 
-      return $this;
+    return $this;
   }
 }

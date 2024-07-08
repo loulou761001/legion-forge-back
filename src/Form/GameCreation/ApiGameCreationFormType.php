@@ -5,7 +5,7 @@ namespace App\Form\GameCreation;
 use App\Entity\GameSystem;
 use App\Entity\Tag;
 use App\Form\GameCreation\StatCreation\ApiRuleCreationFormType;
-use App\Form\GameCreation\StatCreation\ApiUnitCreationFormType;
+use App\Form\GameCreation\UnitCreation\ApiUnitCreationFormType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;

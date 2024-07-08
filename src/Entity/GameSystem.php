@@ -35,17 +35,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 class GameSystem
 {
+  #[ORM\ManyToOne(inversedBy: 'gameSystems')]
+  #[ORM\JoinColumn(nullable: false)]
+  #[Groups(['explore_info', 'details_info', 'base_info'])]
+  public ?User $createdBy = null;
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
   #[Groups(['base_info', 'details_info'])]
   private ?int $id = null;
-
-  #[ORM\ManyToOne(inversedBy: 'gameSystems')]
-  #[ORM\JoinColumn(nullable: false)]
-  #[Groups(['explore_info', 'details_info', 'base_info'])]
-  private ?User $createdBy = null;
-
   #[ORM\Column(length: 255)]
   #[Groups(['base_info', 'explore_info', 'details_info', 'details_info'])]
   #[Assert\Length(min: 6, max: 255)]

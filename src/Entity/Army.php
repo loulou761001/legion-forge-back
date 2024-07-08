@@ -35,7 +35,7 @@ class Army
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['explore_info', 'details_info'])]
+  #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
   private ?int $id = null;
   #[ORM\Column(length: 255)]
   #[Groups(['explore_info', 'details_info', 'game_armies_info'])]

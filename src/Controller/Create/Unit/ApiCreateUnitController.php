@@ -6,9 +6,9 @@ use App\Controller\AppController;
 use App\Entity\Unit;
 use App\Entity\User;
 use App\Form\GameCreation\UnitCreation\ApiUnitCreationFormType;
+use App\Repository\ArmyRepository;
 use App\Repository\GameSystemRepository;
 use App\Repository\UnitRepository;
-use App\Repository\WeaponRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,20 +20,20 @@ class ApiCreateUnitController extends AppController
 {
   private GameSystemRepository $gameSystemRepository;
   private UnitRepository $unitRepository;
-  private WeaponRepository $weaponRepository;
+  private ArmyRepository $armyRepository;
 
   public function __construct(
     SerializerInterface    $serializer,
     EntityManagerInterface $manager,
     GameSystemRepository   $gameSystemRepository,
     UnitRepository         $unitRepository,
-    WeaponRepository       $weaponRepository,
+    ArmyRepository         $armyRepository,
   )
   {
     parent::__construct($serializer, $manager);
     $this->gameSystemRepository = $gameSystemRepository;
     $this->unitRepository = $unitRepository;
-    $this->weaponRepository = $weaponRepository;
+    $this->armyRepository = $armyRepository;
   }
 
   #[Route('/api/units/create', name: 'app_api_unit_creation_create', options: [
@@ -42,6 +42,7 @@ class ApiCreateUnitController extends AppController
       "name" => "string",
       "description" => "?string",
       "gameId" => "int",
+      "armyId" => "int",
       "modelCount" => "int",
       "isHq" => "bool",
       "pointsCost" => "int",
@@ -60,20 +61,28 @@ class ApiCreateUnitController extends AppController
     }
     $gameFound = $this->gameSystemRepository->find($gameId);
     if ($gameFound === null) {
-      return $this->JsonNotFound("Bad game id");
+      return $this->JsonNotFound("No game found with this id");
     } elseif ($user->getId() !== $gameFound->getCreatedBy()->getId()) {
       return $this->JsonUnauthorized('Unauthorized');
+    }
+    $armyId = $data['armyId'] ?? null;
+    if ($armyId === null) {
+      return $this->JsonBadRequest("Missing army id");
+    }
+    $armyFound = $this->armyRepository->find($gameId);
+    if ($armyFound === null) {
+      return $this->JsonNotFound("No army found with this id");
+    } elseif ($armyFound->getGameSystem()->getId() !== $gameFound->getId()) {
+      return $this->JsonBadRequest("Bad army id");
     }
 
     $form = $this->createForm(ApiUnitCreationFormType::class, new Unit());
     $form->submit($data);
-    dump($data);
     if ($form->isSubmitted() && $form->isValid()) {
-
+      $data['army'] = $armyFound;
       $newUnit = $this->unitRepository->createUnit($data, $user);
-      return $this->jsonSuccess($this->serializer->serialize($newUnit, 'json'), "Unit created", Response::HTTP_CREATED);
+      return $this->jsonSuccess($this->serializer->serialize($newUnit, 'json', ["groups" => ["game_armies_info", "base_info"]]), "Unit created", Response::HTTP_CREATED);
     } else {
-      dump($form->getErrors(true));
       $errors = $this->getFormErrorsFormType($form);
       return $this->jsonBadRequest($errors);
     }
