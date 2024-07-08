@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Service\Mailer;
 
 use App\Constants\LogoSvg\LogosSvg;
@@ -9,22 +11,21 @@ use Symfony\Component\Mime\Email;
 
 class BaseMailer
 {
-  private MailerInterface $mailer;
-  private LogosSvg $logos;
+    private MailerInterface $mailer;
+    private LogosSvg $logos;
+    public function __construct(MailerInterface $mailer, LogosSvg $logos)
+    {
+        $this->mailer = $mailer;
+        $this->logos = $logos;
+    }
 
-  public function __construct(MailerInterface $mailer, LogosSvg $logos)
-  {
-    $this->mailer = $mailer;
-    $this->logos = $logos;
-  }
-
-  public function sendEmailBase(string $email, string $content, string $text, string $subject)
-  {
-    $email = (new Email())
-      ->to($_ENV['APP_ENV'] === "prod" ? $email : $_ENV['MAIL_CATCHER'])
-      ->subject($subject)
-      ->text($text)
-      ->html('<style>
+    public function sendEmailBase(string $email, string $content, string $text, string $subject): void
+    {
+        $email = (new Email())
+            ->to($_ENV['APP_ENV'] === 'prod' ? $email : $_ENV['MAIL_CATCHER'])
+            ->subject($subject)
+            ->text($text)
+            ->html('<style>
         * {
             text-align: center;
             color: #1A202C;
@@ -37,11 +38,10 @@ class BaseMailer
             text-align: start;
         }
     </style>' . $content . $this->logos->logoAnvilSvg);
-
-    try {
-      $this->mailer->send($email);
-    } catch (TransportExceptionInterface $e) {
-      throw $e;
+        try {
+            $this->mailer->send($email);
+        } catch (TransportExceptionInterface $e) {
+            throw $e;
+        }
     }
-  }
 }

@@ -1,11 +1,9 @@
 <?php
 
-namespace App\Service\Auth;
+declare(strict_types=1);
 
-use App\Repository\UserRepository;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+namespace App\Service\Auth;
 
 class Login
 {
-
 }

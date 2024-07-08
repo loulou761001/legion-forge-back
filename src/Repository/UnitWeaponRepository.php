@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\UnitWeapon;
@@ -11,19 +13,18 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class UnitWeaponRepository extends ServiceEntityRepository
 {
-  public function __construct(ManagerRegistry $registry)
-  {
-    parent::__construct($registry, UnitWeapon::class);
-  }
-
-  public function save(UnitWeapon $entity, bool $flush = false): void
-  {
-    $this->getEntityManager()->persist($entity);
-
-    if ($flush) {
-      $this->getEntityManager()->flush();
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, UnitWeapon::class);
     }
-  }
+
+    public function save(UnitWeapon $entity, bool $flush = false): void
+    {
+        $this->getEntityManager()->persist($entity);
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
 
   //    /**
   //     * @return UnitWeapon[] Returns an array of UnitWeapon objects

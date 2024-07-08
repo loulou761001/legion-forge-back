@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\Stat;
@@ -11,19 +13,18 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class StatRepository extends ServiceEntityRepository
 {
-  public function __construct(ManagerRegistry $registry)
-  {
-    parent::__construct($registry, Stat::class);
-  }
-
-  public function save(Stat $entity, bool $flush = false): void
-  {
-    $this->getEntityManager()->persist($entity);
-
-    if ($flush) {
-      $this->getEntityManager()->flush();
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Stat::class);
     }
-  }
+
+    public function save(Stat $entity, bool $flush = false): void
+    {
+        $this->getEntityManager()->persist($entity);
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
 
   //    /**
   //     * @return Stat[] Returns an array of Stat objects

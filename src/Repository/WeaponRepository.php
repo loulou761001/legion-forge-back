@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\Weapon;
@@ -12,26 +14,25 @@ use Symfony\Component\Serializer\SerializerInterface;
  */
 class WeaponRepository extends ServiceEntityRepository
 {
-  private $serializer;
-
-  public function __construct(ManagerRegistry $registry, SerializerInterface $serializer)
-  {
-    parent::__construct($registry, Weapon::class);
-    $this->serializer = $serializer;
-  }
-
-  public function getWeaponDetails($weapon)
-  {
-    $wpnObj = [
-      "id" => $weapon->getId(),
-      "name" => $weapon->getName(),
-    ];
-    foreach ($weapon->getStats() as $statIndex => $stat) {
-      $wpnObj["stats"][$statIndex] = json_decode($this->serializer->serialize($stat, "json", ['groups' => 'base_info']));
+    private $serializer;
+    public function __construct(ManagerRegistry $registry, SerializerInterface $serializer)
+    {
+        parent::__construct($registry, Weapon::class);
+        $this->serializer = $serializer;
     }
-    foreach ($weapon->getRules() as $ruleIndex => $rule) {
-      $wpnObj["rules"][$ruleIndex] = json_decode($this->serializer->serialize($rule, "json", ['groups' => 'base_info']));
+
+    public function getWeaponDetails($weapon)
+    {
+        $wpnObj = [
+            'id' => $weapon->getId(),
+            'name' => $weapon->getName(),
+        ];
+        foreach ($weapon->getStats() as $statIndex => $stat) {
+            $wpnObj['stats'][$statIndex] = json_decode($this->serializer->serialize($stat, 'json', ['groups' => 'base_info']));
+        }
+        foreach ($weapon->getRules() as $ruleIndex => $rule) {
+            $wpnObj['rules'][$ruleIndex] = json_decode($this->serializer->serialize($rule, 'json', ['groups' => 'base_info']));
+        }
+        return $wpnObj;
     }
-    return $wpnObj;
-  }
 }
