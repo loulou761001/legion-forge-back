@@ -43,7 +43,7 @@ class Army
   #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
   private ?string $name = null;
   #[ORM\Column(length: 255, unique: true, nullable: true)]
-  #[Groups(['explore_info', 'game_armies_info'])]
+  #[Groups(['explore_info', 'game_armies_info', 'details_info'])]
   private ?string $slug = null;
   #[ORM\Column(type: Types::TEXT)]
   #[Assert\Length(min: 12, max: 4000)]
