@@ -23,7 +23,7 @@ class BaseMailer
   public function sendEmailBase(string $email, string $content, string $text, string $subject): void
   {
     $recipient = $email;
-    if ($email !== $_ENV['ADMIN_EMAIL'] && $_ENV['APP_ENV'] !== 'prod') {
+    if ($_ENV['APP_ENV'] !== 'prod') {
       $recipient = $_ENV['MAIL_CATCHER'];
     }
 

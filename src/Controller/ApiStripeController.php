@@ -3,8 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Service\Stripe\StripeService;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Stripe\StripeClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -12,49 +13,74 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ApiStripeController extends AppController
 {
-  private StripeService $stripeService;
+  private UserRepository $userRepository;
 
   public function __construct(
     SerializerInterface    $serializer,
     EntityManagerInterface $manager,
-    StripeService          $stripeService
+    UserRepository         $userRepository
   )
   {
     parent::__construct($serializer, $manager);
-    $this->stripeService = $stripeService;
+    $this->userRepository = $userRepository;
   }
 
   #[Route('/api/subscribe', name: 'api_subscribe', options: [
     'security' => 'private',
-    'data' => [
-      'paymentMethodId' => 'string',
-    ],
-  ], methods: ['POST'])]
-  public function subscribe(Request $request): JsonResponse
+  ], methods: ['GET'])]
+  public function subscribe(): JsonResponse
   {
-    $data = json_decode($request->getContent(), true);
-    if (!isset($data['paymentMethodId'])) {
-      return $this->jsonBadRequest('Missing data');
-    }
+
     /** @var User $user */
     $user = $this->checkIfUserIsActive();
 
-    $paymentMethodId = $data['paymentMethodId'];
-    $priceId = "prod_QRtxuGrXxVnd44";
+    $priceId = "prod_QRve0QTEZ2Te80";
     $email = $user->getEmail();
 
     try {
-      $customer = $this->stripeService->createCustomer($email, $paymentMethodId);
-      $subscription = $this->stripeService->createSubscription($customer->id, $priceId);
-
+      $stripe = new StripeClient($_ENV['STRIPE_SECRET_KEY']);
+      $intent = $stripe->paymentIntents->create([
+        'amount' => 1500,
+        'currency' => 'usd',
+      ]);
       return $this->jsonSuccess([
-        'subscriptionId' => $subscription->id,
-        'clientSecret' => $subscription->latest_invoice->payment_intent->client_secret,
+        'clientSecret' => $intent->client_secret
       ]);
     } catch (\Error $e) {
       return $this->jsonBadRequest($e->getMessage());
     }
+  }
 
+  #[Route('/api/check_payment', name: 'api_check_payment', options: [
+    'security' => 'private',
+    'data' => [
+      'paymentIntentId' => 'string',
+    ],
+  ], methods: ['POST'])]
+  public function checkPayment(Request $request): JsonResponse
+  {
+
+    /** @var User $user */
+    $user = $this->checkIfUserIsActive();
+    $data = json_decode($request->getContent(), true);
+    if (!isset($data["paymentIntentId"])) {
+      return $this->jsonBadRequest("Missing Id");
+    }
+
+
+    try {
+      $stripe = new StripeClient($_ENV['STRIPE_SECRET_KEY']);
+      $paymentIntent = $stripe->paymentIntents->retrieve($data["paymentIntentId"]);
+      if ($paymentIntent->status === 'succeeded') {
+        $user->addRole("ROLE_GAME_CREATOR");
+        $this->userRepository->save($user, true);
+        return $this->jsonSuccess(["message" => "Role given", "payment" => $paymentIntent]);
+      } else {
+        return $this->jsonUnauthorized("No successful payment");
+      }
+    } catch (\Error $e) {
+      return $this->jsonBadRequest($e->getMessage());
+    }
   }
 
 }
