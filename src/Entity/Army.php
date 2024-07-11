@@ -19,7 +19,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -31,8 +30,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the army owner.')]
 #[Get(security: "is_granted('ROLE_ACTIVE')", securityMessage: 'Sorry, but you are not an active user.')]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity('name')]
-#[UniqueEntity('slug')]
 #[ApiFilter(SearchFilter::class, properties: ['slug' => 'exact'])]
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 class Army
@@ -51,7 +48,7 @@ class Army
   #[Groups(['explore_info', 'details_info', 'game_armies_info', 'list_base_info'])]
   private ?string $name = null;
 
-  #[ORM\Column(length: 255, unique: true, nullable: true)]
+  #[ORM\Column(length: 255, nullable: true)]
   #[Groups(['explore_info', 'game_armies_info', 'details_info'])]
   private ?string $slug = null;
 
