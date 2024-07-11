@@ -13,33 +13,41 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class WeaponStatRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
-        parent::__construct($registry, WeaponStat::class);
+  public function __construct(ManagerRegistry $registry)
+  {
+    parent::__construct($registry, WeaponStat::class);
+  }
+
+  public function save(WeaponStat $entity, bool $flush = false): void
+  {
+    $this->getEntityManager()->persist($entity);
+    if ($flush) {
+      $this->getEntityManager()->flush();
     }
+  }
 
-    //    /**
-    //     * @return WeaponStat[] Returns an array of WeaponStat objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('w')
-    //            ->andWhere('w.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('w.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+  //    /**
+  //     * @return WeaponStat[] Returns an array of WeaponStat objects
+  //     */
+  //    public function findByExampleField($value): array
+  //    {
+  //        return $this->createQueryBuilder('w')
+  //            ->andWhere('w.exampleField = :val')
+  //            ->setParameter('val', $value)
+  //            ->orderBy('w.id', 'ASC')
+  //            ->setMaxResults(10)
+  //            ->getQuery()
+  //            ->getResult()
+  //        ;
+  //    }
 
-    //    public function findOneBySomeField($value): ?WeaponStat
-    //    {
-    //        return $this->createQueryBuilder('w')
-    //            ->andWhere('w.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+  //    public function findOneBySomeField($value): ?WeaponStat
+  //    {
+  //        return $this->createQueryBuilder('w')
+  //            ->andWhere('w.exampleField = :val')
+  //            ->setParameter('val', $value)
+  //            ->getQuery()
+  //            ->getOneOrNullResult()
+  //        ;
+  //    }
 }

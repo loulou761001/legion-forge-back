@@ -38,7 +38,7 @@ class Stat
   #[Groups(['base_info', 'details_info', 'list_unit_details_info'])]
   private ?string $shortName = null;
   #[ORM\Column(length: 6)]
-  #[Groups(['details_info', 'list_unit_details_info'])]
+  #[Groups(["base_info", 'details_info', 'list_unit_details_info'])]
   #[Assert\Choice(['weapon', 'unit'])]
   private ?string $type = null;
 

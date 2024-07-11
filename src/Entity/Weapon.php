@@ -40,7 +40,7 @@ class Weapon
   #[Groups(['details_info', 'list_unit_details_info', 'game_armies_info'])]
   private ?string $name = null;
   #[ORM\Column(length: 255, nullable: true)]
-  #[Assert\Length(min: 6, max: 255)]
+  #[Assert\Length(min: 2, max: 255)]
   #[Groups(['details_info', 'list_unit_details_info', 'game_armies_info'])]
   private ?string $description = null;
   /**
