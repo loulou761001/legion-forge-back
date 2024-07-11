@@ -18,10 +18,10 @@ class ApiReportMailController extends AppController
     private SendReportMail $sendReportMail;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      SendReportMail $sendReportMail,
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        SendReportMail $sendReportMail,
+    ) {
         parent::__construct($serializer, $manager);
         $this->sendReportMail = $sendReportMail;
     }

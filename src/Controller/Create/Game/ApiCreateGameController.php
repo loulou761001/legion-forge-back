@@ -19,10 +19,10 @@ class ApiCreateGameController extends AppController
     private GameSystemRepository $gameSystemRepository;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      GameSystemRepository $gameSystemRepository,
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        GameSystemRepository $gameSystemRepository,
+    ) {
         parent::__construct($serializer, $manager);
         $this->gameSystemRepository = $gameSystemRepository;
     }

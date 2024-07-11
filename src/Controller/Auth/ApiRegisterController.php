@@ -27,12 +27,12 @@ class ApiRegisterController extends AppController
     public GenerateSendToken $generateSendToken;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      PasswordSetter $passwordSetter,
-      SendPasswordToken $setPasswordToken,
-      GenerateSendToken $generateSendToken
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        PasswordSetter $passwordSetter,
+        SendPasswordToken $setPasswordToken,
+        GenerateSendToken $generateSendToken
+    ) {
         parent::__construct($serializer, $manager);
         $this->passwordSetter = $passwordSetter;
         $this->setPasswordToken = $setPasswordToken;

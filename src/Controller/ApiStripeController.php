@@ -18,10 +18,10 @@ class ApiStripeController extends AppController
     private UserRepository $userRepository;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      UserRepository $userRepository
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        UserRepository $userRepository
+    ) {
         parent::__construct($serializer, $manager);
         $this->userRepository = $userRepository;
     }
