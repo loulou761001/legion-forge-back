@@ -44,15 +44,15 @@ class GameSystem
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['base_info', 'details_info'])]
+  #[Groups(['base_info', 'details_info', 'list_base_info', 'explore_info'])]
   private ?int $id = null;
   #[ORM\Column(length: 255)]
-  #[Groups(['base_info', 'explore_info', 'details_info', 'details_info'])]
+  #[Groups(['base_info', 'explore_info', 'details_info', 'details_info', 'list_base_info'])]
   #[Assert\Length(min: 6, max: 255)]
   #[Assert\NotBlank]
   private ?string $name = null;
   #[ORM\Column(length: 255, unique: true, nullable: true)]
-  #[Groups(['base_info', 'explore_info', 'details_info'])]
+  #[Groups(['base_info', 'explore_info', 'details_info', 'list_base_info'])]
   #[Assert\Length(min: 6, max: 255)]
   private ?string $slug = null;
   #[ORM\Column(type: Types::TEXT)]

@@ -86,10 +86,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
   #[ORM\OneToMany(targetEntity: Army::class, mappedBy: 'createdBy', orphanRemoval: true)]
   private Collection $armies;
 
+  /**
+   * @var Collection<int, ArmyList>
+   */
+  #[ORM\OneToMany(targetEntity: ArmyList::class, mappedBy: 'createdBy', orphanRemoval: true)]
+  private Collection $armyLists;
+
   public function __construct()
   {
     $this->gameSystems = new ArrayCollection();
     $this->armies = new ArrayCollection();
+    $this->armyLists = new ArrayCollection();
   }
 
   public function getId(): ?int
@@ -384,6 +391,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     return $this;
+  }
+
+  /**
+   * @return Collection<int, ArmyList>
+   */
+  public function getArmyLists(): Collection
+  {
+      return $this->armyLists;
+  }
+
+  public function addArmyList(ArmyList $armyList): static
+  {
+      if (!$this->armyLists->contains($armyList)) {
+          $this->armyLists->add($armyList);
+          $armyList->setCreatedBy($this);
+      }
+
+      return $this;
+  }
+
+  public function removeArmyList(ArmyList $armyList): static
+  {
+      if ($this->armyLists->removeElement($armyList)) {
+          // set the owning side to null (unless already changed)
+          if ($armyList->getCreatedBy() === $this) {
+              $armyList->setCreatedBy(null);
+          }
+      }
+
+      return $this;
   }
 
 }

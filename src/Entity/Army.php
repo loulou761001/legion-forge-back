@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use ApiPlatform\Serializer\Filter\GroupFilter;
 use App\Repository\ArmyRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -25,9 +29,12 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[Put(security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_ARMY_CREATOR') and object.createdBy == user)")]
 #[Post(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_ARMY_CREATOR')")]
 #[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the army owner.')]
+#[Get(security: "is_granted('ROLE_ACTIVE')", securityMessage: 'Sorry, but you are not an active user.')]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity('name')]
 #[UniqueEntity('slug')]
+#[ApiFilter(SearchFilter::class, properties: ['slug' => 'exact'])]
+#[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 class Army
 {
   #[ORM\ManyToOne(inversedBy: 'armies')]
@@ -37,23 +44,28 @@ class Army
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
-  #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
+  #[Groups(['explore_info', 'details_info', 'game_armies_info', 'list_base_info'])]
   private ?int $id = null;
+
   #[ORM\Column(length: 255)]
-  #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
+  #[Groups(['explore_info', 'details_info', 'game_armies_info', 'list_base_info'])]
   private ?string $name = null;
+
   #[ORM\Column(length: 255, unique: true, nullable: true)]
   #[Groups(['explore_info', 'game_armies_info', 'details_info'])]
   private ?string $slug = null;
+
   #[ORM\Column(type: Types::TEXT)]
   #[Assert\Length(min: 12, max: 4000)]
   #[Assert\NotBlank]
   #[Groups(['explore_info', 'details_info'])]
   private ?string $description = null;
+
   #[ORM\Column(length: 128, nullable: true)]
   #[Assert\Length(min: 6, max: 128)]
   #[Groups(['explore_info', 'details_info', 'game_armies_info'])]
   private ?string $shortDescription = null;
+
   /**
    * @var Collection<int, Tag>
    */
@@ -63,10 +75,12 @@ class Army
   )]
   #[Groups(['explore_info', 'details_info'])]
   private Collection $tags;
+
   #[ORM\ManyToOne(inversedBy: 'armies')]
   #[ORM\JoinColumn(nullable: false)]
-  #[Groups(['explore_info', 'details_info'])]
+  #[Groups(['explore_info', 'details_info', 'list_base_info'])]
   private ?GameSystem $gameSystem = null;
+
   /**
    * @var Collection<int, Unit>
    */
