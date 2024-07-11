@@ -16,64 +16,65 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ApiExploreArmiesController extends AppController
 {
-    private $armyRepository;
-    private $unitRepository;
-    private $gameSystemRepository;
+  private $armyRepository;
+  private $unitRepository;
+  private $gameSystemRepository;
 
-    public function __construct(
-        SerializerInterface $serializer,
-        EntityManagerInterface $manager,
-        ArmyRepository $armyRepository,
-        UnitRepository $unitRepository,
-        GameSystemRepository $gameSystemRepository
-    ) {
-        parent::__construct($serializer, $manager);
-        $this->armyRepository = $armyRepository;
-        $this->unitRepository = $unitRepository;
-        $this->gameSystemRepository = $gameSystemRepository;
+  public function __construct(
+    SerializerInterface    $serializer,
+    EntityManagerInterface $manager,
+    ArmyRepository         $armyRepository,
+    UnitRepository         $unitRepository,
+    GameSystemRepository   $gameSystemRepository
+  )
+  {
+    parent::__construct($serializer, $manager);
+    $this->armyRepository = $armyRepository;
+    $this->unitRepository = $unitRepository;
+    $this->gameSystemRepository = $gameSystemRepository;
+  }
+
+  #[Route('/api/armies/explore', name: 'app_api_armies_explore', options: [
+    'security' => 'private',
+    'data' => [
+      'tags' => 'Array',
+      'game' => 'int',
+      'page' => 'int',
+    ],
+  ], methods: ['POST'])]
+  public function exploreArmies(Request $request): JsonResponse
+  {
+    $this->checkIfUserIsActive();
+    $data = json_decode($request->getContent(), true);
+    $queryResult = $this->armyRepository->findArmiesWithTags($data['tags'], $data['page'] ?? 1, $data['gameId'] ?? null);
+    $armies = $queryResult['results'];
+    $totalCount = $queryResult['totalCount'];
+    $result = [];
+    foreach ($armies as $army) {
+      $armyHydrated = json_decode($this->serializer->serialize($army, 'json', ['groups' => 'explore_info']));
+      $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
+      $gameObj = $this->gameSystemRepository->find($army->getGameSystem()->getId());
+      $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, 'json', ['groups' => 'base_info']));
+      $result[] = $armyHydrated;
     }
 
-    #[Route('/api/armies/explore', name: 'app_api_armies_explore', options: [
-        'security' => 'private',
-        'data' => [
-            'tags' => 'Array',
-            'game' => 'int',
-            'page' => 'int',
-        ],
-    ], methods: ['POST'])]
-    public function exploreArmies(Request $request): JsonResponse
-    {
-        $this->checkIfUserIsActive();
-        $data = json_decode($request->getContent(), true);
-        $queryResult = $this->armyRepository->findArmiesWithTags($data['tags'], $data['page'] ?? 1, $data['gameId'] ?? null);
-        $armies = $queryResult['results'];
-        $totalCount = $queryResult['totalCount'];
-        $result = [];
-        foreach ($armies as $army) {
-            $armyHydrated = json_decode($this->serializer->serialize($army, 'json', ['groups' => 'explore_info']));
-            $armyHydrated = $this->armyRepository->getTagsAndAuthor($armyHydrated);
-            $gameObj = $this->gameSystemRepository->find($army->getGameSystem()->getId());
-            $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, 'json', ['groups' => 'base_info']));
-            $result[] = $armyHydrated;
-        }
+    return $this->jsonSuccess(['collection' => $result, 'totalCount' => $totalCount]);
+  }
 
-        return $this->jsonSuccess(['collection' => $result, 'totalCount' => $totalCount]);
+  #[Route('/api/armies/explore/details/{armyId}', name: 'app_api_armies_explore_details', options: [
+    'security' => 'private',
+  ], methods: ['GET'])]
+  public function exploreArmiesDetails(Request $request, string $armyId): JsonResponse
+  {
+    $this->checkIfUserIsActive();
+    $army = $this->armyRepository->find(intval($armyId));
+    if ($army === null) {
+      return $this->jsonNotFound('Army');
     }
 
-    #[Route('/api/armies/explore/details/{armySlug}', name: 'app_api_armies_explore_details', options: [
-        'security' => 'private',
-    ], methods: ['GET'])]
-    public function exploreArmiesDetails(Request $request, string $armySlug): JsonResponse
-    {
-        $this->checkIfUserIsActive();
-        $army = $this->armyRepository->findOneBy(['slug' => $armySlug]);
-        if ($army === null) {
-            return $this->jsonNotFound('Army');
-        }
-
-        $armyHydrated = json_decode($this->serializer->serialize($army, 'json', ['groups' => ['details_info', 'user_public']]));
-        $gameObj = $this->gameSystemRepository->find($armyHydrated->gameSystem->id);
-        $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, 'json', ['groups' => 'base_info']));
-        return $this->jsonSuccess(json_encode($armyHydrated));
-    }
+    $armyHydrated = json_decode($this->serializer->serialize($army, 'json', ['groups' => ['details_info', 'user_public']]));
+    $gameObj = $this->gameSystemRepository->find($armyHydrated->gameSystem->id);
+    $armyHydrated->gameSystem = json_decode($this->serializer->serialize($gameObj, 'json', ['groups' => 'base_info']));
+    return $this->jsonSuccess(json_encode($armyHydrated));
+  }
 }
