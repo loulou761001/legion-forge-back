@@ -22,31 +22,26 @@ use Symfony\Component\Validator\Constraints as Assert;
 class ArmyList
 {
 
+  #[ORM\ManyToOne(inversedBy: 'armyLists')]
+  #[ORM\JoinColumn(nullable: false)]
+  public ?User $createdBy = null;
   /**
    * @var Collection<int, UnitList>
    */
   #[ORM\OneToMany(targetEntity: UnitList::class, mappedBy: 'list', orphanRemoval: true)]
   #[Assert\Count(min: 1, max: 999)]
   private Collection $unitLists;
-
   #[ORM\Id]
   #[ORM\GeneratedValue]
   #[ORM\Column]
   #[Groups(['list_base_info'])]
   private ?int $id = null;
-
   #[ORM\Column(length: 64)]
   #[Groups(['list_base_info'])]
   private ?string $name = null;
-
   #[ORM\Column(length: 255, nullable: true)]
   #[Groups(['list_base_info'])]
   private ?string $description = null;
-
-  #[ORM\ManyToOne(inversedBy: 'armyLists')]
-  #[ORM\JoinColumn(nullable: false)]
-  private ?User $createdBy = null;
-
   #[Groups(['list_details_info'])]
   private Collection $units;
 
