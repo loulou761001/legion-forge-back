@@ -22,11 +22,11 @@ class ApiCreateListController extends AppController
     private ArmyListRepository $armyListRepository;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      ArmyRepository $armyRepository,
-      ArmyListRepository $armyListRepository,
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        ArmyRepository $armyRepository,
+        ArmyListRepository $armyListRepository,
+    ) {
         parent::__construct($serializer, $manager);
         $this->armyRepository = $armyRepository;
         $this->armyListRepository = $armyListRepository;

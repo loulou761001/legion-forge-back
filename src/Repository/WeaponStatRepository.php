@@ -13,18 +13,18 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class WeaponStatRepository extends ServiceEntityRepository
 {
-  public function __construct(ManagerRegistry $registry)
-  {
-    parent::__construct($registry, WeaponStat::class);
-  }
-
-  public function save(WeaponStat $entity, bool $flush = false): void
-  {
-    $this->getEntityManager()->persist($entity);
-    if ($flush) {
-      $this->getEntityManager()->flush();
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, WeaponStat::class);
     }
-  }
+
+    public function save(WeaponStat $entity, bool $flush = false): void
+    {
+        $this->getEntityManager()->persist($entity);
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
 
   //    /**
   //     * @return WeaponStat[] Returns an array of WeaponStat objects
