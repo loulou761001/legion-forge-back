@@ -29,7 +29,11 @@ Navigate to the root of the project and run the following command to install all
 composer install
 ```
 
-### 3. Generate JWT Keypair
+### 3. Create your environment file
+
+Create your .env file from the example given, and complete it with your data.
+
+### 4. Generate JWT Keypair
 
 Run the following command to generate the JWT keypair needed for authentication:
 
@@ -37,7 +41,15 @@ Run the following command to generate the JWT keypair needed for authentication:
 php bin/console lexik:jwt:generate-keypair
 ```
 
-### 4. Start the project
+### 5. Run the fixtures
+
+Run the following command to get the data fixtures into your database :
+
+```bash
+php bin/console doctrine:fixtures:load
+```
+
+### 6. Start the project
 
 Finally, start the Symfony server with the following command:
 
