@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UnitRepository::class)]
-#[ApiResource]
+#[ApiResource(order: ['pointsCost' => 'ASC'])]
 #[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the unit\'s owner.')]
 class Unit
 {

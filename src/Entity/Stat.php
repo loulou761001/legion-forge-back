@@ -11,7 +11,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StatRepository::class)]
-#[ApiResource]
+#[ApiResource(order: ['name' => 'ASC'])]
 class Stat
 {
   #[Groups(['base_info', 'details_info', 'list_unit_details_info'])]

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -24,6 +25,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity('username')]
 #[UniqueEntity('slug')]
 #[ApiResource]
+#[Get(security: "is_granted('ROLE_ACTIVE')", securityMessage: 'Sorry, but you are not an active user.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
   #[ORM\Id]
@@ -398,29 +400,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
    */
   public function getArmyLists(): Collection
   {
-      return $this->armyLists;
+    return $this->armyLists;
   }
 
   public function addArmyList(ArmyList $armyList): static
   {
-      if (!$this->armyLists->contains($armyList)) {
-          $this->armyLists->add($armyList);
-          $armyList->setCreatedBy($this);
-      }
+    if (!$this->armyLists->contains($armyList)) {
+      $this->armyLists->add($armyList);
+      $armyList->setCreatedBy($this);
+    }
 
-      return $this;
+    return $this;
   }
 
   public function removeArmyList(ArmyList $armyList): static
   {
-      if ($this->armyLists->removeElement($armyList)) {
-          // set the owning side to null (unless already changed)
-          if ($armyList->getCreatedBy() === $this) {
-              $armyList->setCreatedBy(null);
-          }
+    if ($this->armyLists->removeElement($armyList)) {
+      // set the owning side to null (unless already changed)
+      if ($armyList->getCreatedBy() === $this) {
+        $armyList->setCreatedBy(null);
       }
+    }
 
-      return $this;
+    return $this;
   }
 
 }

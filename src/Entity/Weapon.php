@@ -17,7 +17,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: WeaponRepository::class)]
-#[ApiResource]
+#[ApiResource(order: ['name' => 'ASC'])]
 #[Put(securityPostDenormalize: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_GAME_CREATOR') and (object.createdBy == user and previous_object.createdBy == user))")]
 #[Post(securityPostDenormalize: "is_granted('ROLE_ADMIN') or is_granted('ROLE_GAME_CREATOR')")]
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]

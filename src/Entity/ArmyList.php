@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ArmyListRepository::class)]
-#[ApiResource]
+#[ApiResource(order: ['id' => 'DESC'])]
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 #[Get(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the list\'s owner.')]
 #[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the list\'s owner.')]

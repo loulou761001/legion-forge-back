@@ -24,7 +24,7 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ArmyRepository::class)]
-#[ApiResource]
+#[ApiResource(order: ['id' => 'DESC'])]
 #[Put(security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_ARMY_CREATOR') and object.createdBy == user)")]
 #[Post(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_ARMY_CREATOR')")]
 #[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the army owner.')]

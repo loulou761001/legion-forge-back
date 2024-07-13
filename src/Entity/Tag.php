@@ -7,6 +7,8 @@ namespace App\Entity;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Serializer\Filter\GroupFilter;
 use App\Repository\TagRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -17,7 +19,9 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TagRepository::class)]
-#[ApiResource(paginationItemsPerPage: 999)]
+#[ApiResource(order: ['name' => 'ASC'], paginationItemsPerPage: 999)]
+#[Get(security: "is_granted('ROLE_ACTIVE')")]
+#[GetCollection(security: "is_granted('ROLE_ACTIVE')")]
 #[UniqueEntity('name')]
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
 #[ApiFilter(SearchFilter::class, properties: ['type' => 'exact'])]
