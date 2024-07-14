@@ -28,10 +28,11 @@ class BeforeDeploy extends Command
     $testResults = exec('php bin/console app:run:tests');
     dump('Results : ', $testResults);
     if (str_contains($testResults, 'Failures') || str_contains($testResults, 'Errors')) {
+      $output->writeln('Tests not passed, deployment aborted');
       return Command::FAILURE;
     }
+    $output->writeln('Tests passed!');
     $output->writeln('Commiting with the following message: ' . $input->getArgument('gitMessage'));
-    $output->writeln('git commit -m "' . $input->getArgument('gitMessage') . '"');
     exec('git add .');
     $message = '"' . $input->getArgument('gitMessage') . '"';
     exec("git commit -m " . $message);
