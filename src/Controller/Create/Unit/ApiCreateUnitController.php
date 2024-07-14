@@ -25,12 +25,12 @@ class ApiCreateUnitController extends AppController
     private ArmyRepository $armyRepository;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      GameSystemRepository $gameSystemRepository,
-      UnitRepository $unitRepository,
-      ArmyRepository $armyRepository,
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        GameSystemRepository $gameSystemRepository,
+        UnitRepository $unitRepository,
+        ArmyRepository $armyRepository,
+    ) {
         parent::__construct($serializer, $manager);
         $this->gameSystemRepository = $gameSystemRepository;
         $this->unitRepository = $unitRepository;

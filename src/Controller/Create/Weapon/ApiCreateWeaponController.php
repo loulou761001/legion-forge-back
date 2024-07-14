@@ -21,11 +21,11 @@ class ApiCreateWeaponController extends AppController
     private WeaponRepository $weaponRepository;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      GameSystemRepository $gameSystemRepository,
-      WeaponRepository $weaponRepository,
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        GameSystemRepository $gameSystemRepository,
+        WeaponRepository $weaponRepository,
+    ) {
         parent::__construct($serializer, $manager);
         $this->gameSystemRepository = $gameSystemRepository;
         $this->weaponRepository = $weaponRepository;

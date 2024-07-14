@@ -21,12 +21,12 @@ class ApiExploreArmiesController extends AppController
     private $gameSystemRepository;
 
     public function __construct(
-      SerializerInterface $serializer,
-      EntityManagerInterface $manager,
-      ArmyRepository $armyRepository,
-      UnitRepository $unitRepository,
-      GameSystemRepository $gameSystemRepository
-  ) {
+        SerializerInterface $serializer,
+        EntityManagerInterface $manager,
+        ArmyRepository $armyRepository,
+        UnitRepository $unitRepository,
+        GameSystemRepository $gameSystemRepository
+    ) {
         parent::__construct($serializer, $manager);
         $this->armyRepository = $armyRepository;
         $this->unitRepository = $unitRepository;
