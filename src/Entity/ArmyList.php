@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Put;
 use ApiPlatform\Serializer\Filter\GroupFilter;
 use App\Repository\ArmyListRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -17,6 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: ArmyListRepository::class)]
 #[ApiResource(order: ['id' => 'DESC'])]
 #[ApiFilter(GroupFilter::class, arguments: ['parameterName' => 'groups', 'overrideDefaultGroups' => false])]
+#[Put(security: "is_granted('ROLE_ADMIN') or object.createdBy == user")]
 #[Get(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the list\'s owner.')]
 #[Delete(security: "is_granted('ROLE_ADMIN') or object.createdBy == user", securityMessage: 'Sorry, but you are not the list\'s owner.')]
 class ArmyList
@@ -43,10 +45,10 @@ class ArmyList
   #[Groups(['list_base_info'])]
   private ?string $description = null;
   #[Groups(['list_details_info'])]
-  private Collection $units;
+  private ?Collection $units = null;
 
   #[Groups(['list_base_info'])]
-  private int $unitsCount;
+  private int $unitsCount = 0;
 
   #[ORM\ManyToOne]
   #[ORM\JoinColumn(nullable: false)]
@@ -55,6 +57,7 @@ class ArmyList
 
   public function __construct()
   {
+    $this->units = new ArrayCollection();
     $this->unitLists = new ArrayCollection();
   }
 

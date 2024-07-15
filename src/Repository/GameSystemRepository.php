@@ -25,14 +25,14 @@ class GameSystemRepository extends ServiceEntityRepository
     private SerializerInterface $serializer;
 
     public function __construct(
-      ManagerRegistry $registry,
-      StatRepository $statRepository,
-      SpecialRuleRepository $specialRuleRepository,
-      TagRepository $tagRepository,
-      MediaObjectsRepository $mediaObjectsRepository,
-      UserRepository $userRepository,
-      SerializerInterface $serializer
-  ) {
+        ManagerRegistry $registry,
+        StatRepository $statRepository,
+        SpecialRuleRepository $specialRuleRepository,
+        TagRepository $tagRepository,
+        MediaObjectsRepository $mediaObjectsRepository,
+        UserRepository $userRepository,
+        SerializerInterface $serializer
+    ) {
         parent::__construct($registry, GameSystem::class);
         $this->statRepository = $statRepository;
         $this->specialRuleRepository = $specialRuleRepository;
