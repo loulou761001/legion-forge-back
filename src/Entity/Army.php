@@ -85,7 +85,7 @@ class Army
   #[Groups(['details_info', 'game_armies_info'])]
   private Collection $units;
   #[Groups(['explore_info', 'game_armies_info'])]
-  private int $unitCount;
+  private int $unitCount = 0;
 
   public function __construct()
   {
