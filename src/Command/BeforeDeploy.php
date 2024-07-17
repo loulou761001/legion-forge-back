@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(name: 'app:run:deploy')]
+#[AsCommand(name: 'app:run:predeploy')]
 class BeforeDeploy extends Command
 {
     protected function configure(): void
