@@ -462,6 +462,7 @@ class UnitFixtures extends Fixture implements DependentFixtureInterface
       ],
       [
         'gameId' => 'boltaction',
+        'rules' => ['fanatical'],
         'armyId' => 'japanesearmy',
         'name' => 'Kamikaze Infantry',
         'description' => 'Fanatical soldiers armed with grenades and swords, making suicidal charges against enemy positions.',
